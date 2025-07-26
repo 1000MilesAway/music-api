@@ -13,3 +13,6 @@ url = "https://api.music.apple.com/v1/catalog/us/search?types=songs,albums,artis
 resp = requests.get(url=url, headers=headers)
 
 print(resp)
+#########################
+### TO BE IMPLEMENTED ###
+#########################

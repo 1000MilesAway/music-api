@@ -1,0 +1,71 @@
+# from . import spotify, yandex, deezer_handler, youtube
+from .spotify_handler import SpotifyHandler
+from .yandex_handler import YandexHandler
+from .deezer_handler import DeezerHandler
+from .youtube_handler import YouTubeHandler
+from urllib.parse import urlparse
+
+proxies = {
+    "http": "http://127.0.0.1:2080",
+    "https": "http://127.0.0.1:2080"
+}
+
+CLIENT_ID = "***REMOVED***"
+CLIENT_SECRET = "***REMOVED***"
+
+YT_CLIENT_ID = "***REMOVED***"
+YT_CLIENT_SECRET = "***REMOVED***"
+
+class MultiPlatformHandler:
+    def __init__(self):
+        self.handlers = {
+            'spotify': SpotifyHandler(CLIENT_ID, CLIENT_SECRET, proxies),
+            "yandex": YandexHandler(),
+            'deezer': DeezerHandler(proxies),
+            'youtube': YouTubeHandler(YT_CLIENT_ID, YT_CLIENT_SECRET, proxies)
+        }
+        # return platforms.get(platform_name.lower())(**kwargs)
+    
+    def search_track_on_platforms(self, url: str):
+        domain = get_domain_from_url_basic(url)
+        result_urls = {}
+
+        handler = None
+        for k, v in self.handlers.items():
+            if k in domain:
+                handler = self.handlers[k]
+                break
+        
+        if handler is None:
+            raise Exception()
+        
+        track_data = handler.get_track_info(url)
+        
+        for k, v in self.handlers.items():
+            if handler == v:
+                continue
+            result_urls[k] = v.search_track(**track_data)
+        
+        return result_urls
+
+
+
+
+def get_domain_from_url_basic(url):
+    parsed_url = urlparse(url)
+    return parsed_url.netloc
+
+
+
+if __name__ == '__main__':
+    # user_url = "https://music.yandex.ru/album/385258/track/3581309"
+    # user_url = "https://open.spotify.com/track/62oaDoBveZxvZb94ziiMXi"
+    # user_url = "https://www.deezer.com/track/10240180"
+    user_url = "https://music.youtube.com/watch?v=sy1dYFGkPUE"
+
+    # user_url = "https://music.yandex.ru/album/7019818/track/50688531"
+
+    fac = MultiPlatformHandler()
+    results = fac.search_track_on_platforms(user_url)
+    print(results)
+    # get_tracks_cross_platform(user_url)

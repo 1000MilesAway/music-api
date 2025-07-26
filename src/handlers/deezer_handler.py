@@ -1,0 +1,88 @@
+import requests
+from urllib.parse import quote
+import re
+
+from .abs import MusicHandler
+
+
+class DeezerHandler(MusicHandler):
+    def __init__(self,  proxies=None):
+        self.proxies = proxies
+
+
+    def get_track_info(self, track_url: str):
+        try:
+            # Извлекаем ID трека из URL
+            if 'deezer.com/track/' in track_url:
+                track_id = track_url.split('deezer.com/track/')[1].split('?')[0]
+            else:
+                return None
+            
+            # Делаем запрос к API Deezer
+            response = requests.get(f'https://api.deezer.com/track/{track_id}', proxies=self.proxies)
+            response.raise_for_status()
+            data = response.json()
+            
+            # Формируем результат
+            return {
+                'title': data['title'],
+                'artists': [data['artist']['name']],
+                'album': data['album']['title'],
+                'duration_ms': data['duration']*1000,
+                'release_date': data['release_date'],
+            }
+        except Exception as e:
+            print(f'Ошибка при получении информации о треке: {e}')
+            return None
+
+    def search_track(self, title: str, artists: str, album: str, release_date: str, duration_ms: str):
+        """
+        Search for a track on Deezer and return the best match
+        Returns a dictionary with track info or None if no match found
+        """
+        # Build the search query
+        query_parts = []
+        if title:
+            title_filter = f"track:\"{title.lower()}\""
+            query_parts.append(title_filter)
+        if artists:
+            artist_filter = f"artist:\"{artists[0]}\""
+            query_parts.append(artist_filter)
+        if album:
+            album_filter = f"album:\"{album}\""
+            query_parts.append(album_filter)
+        
+        query = " ".join(query_parts)
+        query = quote(query)
+        try:
+            resp = requests.get(url=f"https://api.deezer.com/search?q={query}", proxies=self.proxies)
+            resp.raise_for_status()
+            data = resp.json()
+            
+            tracks = data.get('data', [])
+            if not tracks:
+                return None
+                
+            # Find the best match by comparing artist and track name
+            def match_score(t):
+                score = 0
+                # Check if artist name matches (case insensitive)
+                if re.sub(r'[\.]', '', artists[0].lower()) in re.sub(r'[\.]', '', t['artist']['name'].lower()):
+                    score += 1
+                # Check if track name is similar
+                if re.sub(r'[\.]', '', title.lower()) == re.sub(r'[\.]', '', t['title'].lower()):
+                    score += 1
+                # If album was provided, check for album match
+                if album and album.lower() in t['album']['title'].lower():
+                    score += 1
+                return score
+                
+            # Sort tracks by match score (highest first)
+            best_match = max(tracks, key=match_score)
+            
+            return best_match['link']
+        
+        except requests.exceptions.RequestException as e:
+            print(f"Error searching Deezer tracks: {e}")
+            return None
+
