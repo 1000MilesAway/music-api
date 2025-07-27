@@ -1,7 +1,8 @@
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import OAuth2PasswordBearer
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import List, Optional, Annotated
 
 import uvicorn
 from uvicorn.config import LOGGING_CONFIG
@@ -21,6 +22,7 @@ app = FastAPI(
         }
     ]
 )
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
 # Настройка CORS
 app.add_middleware(
@@ -41,7 +43,7 @@ async def health_check():
 
 
 @app.post("/tracks/find", tags=["Music"])
-def find_tracks(data: FindTrack):
+def find_tracks(token: Annotated[str, Depends(oauth2_scheme)], data: FindTrack):
     urls = mph.search_track_on_platforms(data.url)
 
     return urls

@@ -1,5 +1,6 @@
 from yandex_music import Client
 from .abs import MusicHandler
+from urllib.parse import urlparse
 
 class YandexHandler(MusicHandler):
 
@@ -8,7 +9,8 @@ class YandexHandler(MusicHandler):
         self.proxies = proxies
 
     def get_track_info(self, track_url: str):
-        id = track_url.split("/")[-1]
+        parsed_url = urlparse(track_url).path
+        id = parsed_url.split("/")[-1]
         track_data = self.client.tracks(id)
         if not len(track_data):
             raise Exception
