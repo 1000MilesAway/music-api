@@ -79,7 +79,8 @@ class SpotifyHandler(MusicHandler):
         if title:
             query_parts.append(f"track:{quote(title)}")
         if artists:
-            query_parts.append(f"artist:{quote(artists[0])}")
+            query_parts.append(f"artist:{quote(artists[0].lower())}")
+            # query_parts.append(f"artist:{quote(', '.join(artists))}")
         if album:
             query_parts.append(f"album:{quote(album)}")
         

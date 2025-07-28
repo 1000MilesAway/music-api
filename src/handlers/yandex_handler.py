@@ -2,6 +2,9 @@ from yandex_music import Client
 from .abs import MusicHandler
 from urllib.parse import urlparse
 
+import logging
+logger = logging.getLogger(__name__)
+
 class YandexHandler(MusicHandler):
 
     def __init__(self, proxies=None):
@@ -18,12 +21,16 @@ class YandexHandler(MusicHandler):
         Возвращает:
             dict: Словарь с информацией о треке или None, если не удалось получить данные
         """
-        parsed_url = urlparse(track_url).path
-        id = parsed_url.split("/")[-1]
-        track_data = self.client.tracks(id)
-        if not len(track_data):
-            raise Exception
-        return self._parse_track_info(track_data[0])
+        try:
+            logger.info(f"Get track info | URL: {track_url}")
+            parsed_url = urlparse(track_url).path
+            id = parsed_url.split("/")[-1]
+            track_data = self.client.tracks(id)
+            if not len(track_data):
+                raise Exception
+            return self._parse_track_info(track_data[0])
+        except Exception as e:
+            raise e
 
     def search_track(self, title: str, artists: str, album: str, release_date: str, duration_ms: str):
         """
@@ -55,15 +62,20 @@ class YandexHandler(MusicHandler):
                 return f"https://music.yandex.ru/track/{data[0].real_id}"
             else:
                 return 1
-    
+
     def _parse_search_results(self, artist, track, album, data):
         pass
     
     def _parse_track_info(self, track_data):
+        album = None
+        for al in track_data.albums:
+            if al.version != 'саундтрек к фильму':
+                album = al.title
+
         return {
                 'title': track_data.title,
                 'artists': track_data.artists_name(),
-                'album': track_data.albums[0].title,
+                'album': album,
                 'release_date': track_data.albums[0].release_date,
                 'duration_ms': track_data.duration_ms,
             }

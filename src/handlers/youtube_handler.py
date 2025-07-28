@@ -70,6 +70,7 @@ class YouTubeHandler(MusicHandler):
             #         break
             
             # Формируем результат
+            return self._parse_track_info(song_details, microformat)
             return {
                 'title': song_details.get('title'),
                 'artists': [song_details.get('author')],
@@ -85,3 +86,19 @@ class YouTubeHandler(MusicHandler):
         except Exception as e:
             print(f'Ошибка при получении информации о треке: {e}')
             return None
+
+
+    def _parse_track_info(self, song_details, microformat):
+        title = song_details.get('title')
+        title = title.split("/")[-1]
+        return {
+            'title': title,
+            'artists': [song_details.get('author')],
+            'duration_ms': int(song_details.get('lengthSeconds', 0))*1000,
+            # 'thumbnail': song_details.get('thumbnail', {}).get('thumbnails', [{}])[-1].get('url'),
+            # 'viewCount': song_details.get('viewCount'),
+            'release_date': microformat.get('microformatDataRenderer', {}).get('uploadDate'),
+            # 'link': f"https://music.youtube.com/watch?v={video_id}",
+            # 'isExplicit': song_details.get('isExplicit'),
+            'album': None
+        }
