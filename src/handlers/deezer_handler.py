@@ -11,6 +11,15 @@ class DeezerHandler(MusicHandler):
 
 
     def get_track_info(self, track_url: str):
+        """
+        Получает информацию о треке из Deezer по ссылке
+        
+        Параметры:
+            url (str): Ссылка на трек в Deezer (например, 'https://www.deezer.com/track/572099592')
+        
+        Возвращает:
+            dict: Словарь с информацией о треке или None, если не удалось получить данные
+        """
         try:
             # Извлекаем ID трека из URL
             if 'deezer.com/track/' in track_url:
@@ -37,24 +46,30 @@ class DeezerHandler(MusicHandler):
 
     def search_track(self, title: str, artists: str, album: str, release_date: str, duration_ms: str):
         """
-        Search for a track on Deezer and return the best match
-        Returns a dictionary with track info or None if no match found
-        """
-        # Build the search query
-        query_parts = []
-        if title:
-            title_filter = f"track:\"{title.lower()}\""
-            query_parts.append(title_filter)
-        if artists:
-            artist_filter = f"artist:\"{artists[0]}\""
-            query_parts.append(artist_filter)
-        if album:
-            album_filter = f"album:\"{album}\""
-            query_parts.append(album_filter)
+        Делает поиск трека в Deezer названию и артисту
         
-        query = " ".join(query_parts)
-        query = quote(query)
+        Параметры:
+            title (str): Название трека
+            artists (str): Автор трека
+        
+        Возвращает:
+            str: URL трека или None, если не удалось найти
+        """
         try:
+            query_parts = []
+            if title:
+                title_filter = f"track:\"{title.lower()}\""
+                query_parts.append(title_filter)
+            if artists:
+                artist_filter = f"artist:\"{artists[0]}\""
+                query_parts.append(artist_filter)
+            if album:
+                album_filter = f"album:\"{album}\""
+                query_parts.append(album_filter)
+            
+            query = " ".join(query_parts)
+            query = quote(query)
+
             resp = requests.get(url=f"https://api.deezer.com/search?q={query}", proxies=self.proxies)
             resp.raise_for_status()
             data = resp.json()

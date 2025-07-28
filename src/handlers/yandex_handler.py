@@ -9,6 +9,15 @@ class YandexHandler(MusicHandler):
         self.proxies = proxies
 
     def get_track_info(self, track_url: str):
+        """
+        Получает информацию о треке из Yandex Music по ссылке
+        
+        Параметры:
+            url (str): Ссылка на трек в Yandex Music (например, 'https://music.yandex.ru/album/5936301/track/21683909', 'https://music.yandex.ru/track/21683909')
+        
+        Возвращает:
+            dict: Словарь с информацией о треке или None, если не удалось получить данные
+        """
         parsed_url = urlparse(track_url).path
         id = parsed_url.split("/")[-1]
         track_data = self.client.tracks(id)
@@ -17,6 +26,16 @@ class YandexHandler(MusicHandler):
         return self._parse_track_info(track_data[0])
 
     def search_track(self, title: str, artists: str, album: str, release_date: str, duration_ms: str):
+        """
+        Делает поиск трека в Yandex Music по названию и артисту
+        
+        Параметры:
+            title (str): Название трека
+            artists (str): Автор трека
+        
+        Возвращает:
+            str: URL трека или None, если не удалось найти
+        """
         query = f"{title} {','.join(artists)}"
 
         search_result = self.client.search(query, type_="track", playlist_in_best=False)
@@ -36,7 +55,7 @@ class YandexHandler(MusicHandler):
                 return f"https://music.yandex.ru/track/{data[0].real_id}"
             else:
                 return 1
-
+    
     def _parse_search_results(self, artist, track, album, data):
         pass
     

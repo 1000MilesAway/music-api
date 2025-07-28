@@ -5,28 +5,45 @@ from .deezer_handler import DeezerHandler
 from .youtube_handler import YouTubeHandler
 from urllib.parse import urlparse
 
-proxies = {
-    "http": "http://127.0.0.1:2080",
-    "https": "http://127.0.0.1:2080"
-}
+IS_PROD = False
 
-CLIENT_ID = "***REMOVED***"
-CLIENT_SECRET = "***REMOVED***"
+if IS_PROD:
+    proxies = None
+else:
+    proxies = {
+        "http": "http://127.0.0.1:2080",
+        "https": "http://127.0.0.1:2080"
+    }
+
+
+SPOTIFY_CLIENT_ID = "***REMOVED***"
+SPOTIFY_CLIENT_SECRET = "***REMOVED***"
 
 YT_CLIENT_ID = "***REMOVED***"
 YT_CLIENT_SECRET = "***REMOVED***"
 
 class MultiPlatformHandler:
+    """
+    Этот класс подключается к апи всех платформ и делает поиск между ними
+    """
     def __init__(self):
         self.handlers = {
-            'spotify': SpotifyHandler(CLIENT_ID, CLIENT_SECRET, proxies),
+            'spotify': SpotifyHandler(SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, proxies),
             "yandex": YandexHandler(),
             'deezer': DeezerHandler(proxies),
             'youtube': YouTubeHandler(YT_CLIENT_ID, YT_CLIENT_SECRET, proxies)
         }
-        # return platforms.get(platform_name.lower())(**kwargs)
     
     def search_track_on_platforms(self, url: str):
+        """
+        Делает поиск по платформам из полученных из ссылки данных
+        
+        Параметры:
+            url (str): Ссылка на трек в одной из платформ (например, 'https://open.spotify.com/track/4EC81w5nKG5tZlkHyKT2vO')
+        
+        Возвращает:
+            dict: Словарь с найденными ссылками на различные платформы
+        """
         domain = get_domain_from_url_basic(url)
         result_urls = {}
 
@@ -47,8 +64,6 @@ class MultiPlatformHandler:
             result_urls[k] = v.search_track(**track_data)
         
         return result_urls
-
-
 
 
 def get_domain_from_url_basic(url):

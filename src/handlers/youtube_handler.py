@@ -10,15 +10,29 @@ class YouTubeHandler(MusicHandler):
         self.client_secret = client_secret
         self.proxies = proxies
         self.client = self._get_client()
+        print(self.client)
 
     def _get_client(self):
-        return YTMusic('oauth.json', oauth_credentials=
-                       OAuthCredentials(client_id=self.client_id, client_secret=self.client_secret))
+        return YTMusic('oauth.json', oauth_credentials=OAuthCredentials(client_id=self.client_id, client_secret=self.client_secret), proxies=self.proxies)
 
     def search_track(self, title: str, artists: str, album: str, release_date: str, duration_ms: str):
-        search_results = self.client.search(f"{artists[0]} {title}", filter="songs")
-    
-        return f"https://music.youtube.com/watch?v={search_results[0]['videoId']}"
+        """
+        Делает поиск трека в YouTube Music по названию и артисту
+        
+        Параметры:
+            title (str): Название трека
+            artists (str): Автор трека
+        
+        Возвращает:
+            str: URL трека или None, если не удалось найти
+        """
+        try:
+            search_results = self.client.search(f"{artists[0]} {title}", filter="songs")
+        
+            return f"https://music.youtube.com/watch?v={search_results[0]['videoId']}"
+        except Exception as e:
+            print(f'Ошибка при получении информации о треке: {e}')
+            return None
 
     def get_track_info(self, track_url: str):
         """

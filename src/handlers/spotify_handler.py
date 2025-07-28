@@ -25,26 +25,17 @@ class SpotifyHandler(MusicHandler):
         )
         return auth_response.json()['access_token']
     
-    
-
-# def get_access_token():
-#     """Get a fresh access token from Spotify"""
-#     AUTH_URL = "https://accounts.spotify.com/api/token"
-#     auth_response = requests.post(AUTH_URL, {
-#         'grant_type': 'client_credentials',
-#         'client_id': CLIENT_ID,
-#         'client_secret': CLIENT_SECRET,
-#     }, proxies=proxies)
-    
-#     auth_response.raise_for_status()
-#     return auth_response.json()['access_token']
 
     def get_track_info(self, track_url: str):
         """
-        Extract track information (name, artist, album) from a Spotify track URL
-        Returns a dictionary with track info or None if invalid URL/request fails
+        Получает информацию о треке из Spotify по ссылке
+        
+        Параметры:
+            url (str): Ссылка на трек в Spotify (например, 'https://open.spotify.com/track/4EC81w5nKG5tZlkHyKT2vO')
+        
+        Возвращает:
+            dict: Словарь с информацией о треке или None, если не удалось получить данные
         """
-        # Extract track ID from URL
 
         parts = track_url.split('spotify.com/track/')
         track_id = parts[1].split('?')[0].split('/')[0]
@@ -70,8 +61,14 @@ class SpotifyHandler(MusicHandler):
 
     def search_track(self, title: str, artists: str, album: str, release_date: str, duration_ms: str):
         """
-        Search for a track and return the best match with details
-        Returns a dictionary with track info or None if no match found
+        Делает поиск трека в Spotify названию и артисту
+        
+        Параметры:
+            title (str): Название трека
+            artists (str): Автор трека
+        
+        Возвращает:
+            str: URL трека или None, если не удалось найти
         """
         headers = {
             'Authorization': f'Bearer {self.access_token}'
@@ -125,15 +122,6 @@ class SpotifyHandler(MusicHandler):
         best_match = max(tracks, key=match_score)
             
         return best_match['external_urls']['spotify']
-    # {
-    #         'url': best_match['external_urls']['spotify'],
-    #         'uri': best_match['uri'],
-    #         'title': best_match['name'],
-    #         'artists': [a['name'] for a in best_match['artists']],
-    #         'album': best_match['album']['name'],
-    #         'duration_ms': best_match['duration_ms'],
-    #         'popularity': best_match['popularity']
-    #     }
     
     def _parse_track_info(self, track_data):
         return {
@@ -149,12 +137,10 @@ class SpotifyHandler(MusicHandler):
 
 
     def _match_artists(self, track_artists: list, search_artists: list):
-        # Нормализация поисковых исполнителей
         score = 0
         for t_artist in track_artists:
             for s_artist in search_artists:
                 if re.sub(r'[\.]', '', t_artist["name"].lower()) == re.sub(r'[\.]', '', s_artist.lower()):
                     score += 1
         
-        # Проверяем пересечение множеств
         return score
