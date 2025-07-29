@@ -34,10 +34,13 @@ class MultiPlatformHandler:
     def __init__(self):
         self.handlers = {
             'spotify': SpotifyHandler(SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, proxies),
-            "yandex": YandexHandler(),
             'deezer': DeezerHandler(proxies),
             'youtube': YouTubeHandler(YT_CLIENT_ID, YT_CLIENT_SECRET, proxies)
         }
+        if IS_PROD:
+            pass
+        else:
+            self.handlers["yandex"] = YandexHandler()
     
     def search_track_on_platforms(self, url: str):
         """
