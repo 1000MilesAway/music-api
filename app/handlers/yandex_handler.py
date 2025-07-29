@@ -1,15 +1,19 @@
 from yandex_music import Client
+from yandex_music.utils.request import Request
 from handlers.abs import MusicHandler
 from urllib.parse import urlparse
 
 import logging
 logger = logging.getLogger(__name__)
 
+TOKEN = "***REMOVED***"
+
 class YandexHandler(MusicHandler):
 
     def __init__(self, proxies=None):
-        self.client = Client().init()
         self.proxies = proxies
+        self.client = Client(TOKEN, request=Request(proxy_url=self.proxies)).init()
+        
 
     def get_track_info(self, track_url: str):
         """

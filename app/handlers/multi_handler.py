@@ -2,6 +2,7 @@
 from handlers.spotify_handler import SpotifyHandler
 from handlers.deezer_handler import DeezerHandler
 from handlers.youtube_handler import YouTubeHandler
+from handlers.yandex_handler import YandexHandler
 from urllib.parse import urlparse
 import os
 
@@ -34,7 +35,8 @@ class MultiPlatformHandler:
         self.handlers = {
             'spotify': SpotifyHandler(SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, proxies),
             'deezer': DeezerHandler(proxies),
-            'youtube': YouTubeHandler(YT_CLIENT_ID, YT_CLIENT_SECRET, proxies)
+            'youtube': YouTubeHandler(YT_CLIENT_ID, YT_CLIENT_SECRET, proxies),
+            "yandex": YandexHandler()
         }
         # if not IS_PROD:
         #     from .yandex_handler import YandexHandler
