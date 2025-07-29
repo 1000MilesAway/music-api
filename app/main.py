@@ -7,7 +7,7 @@ from typing import List, Optional, Annotated
 import uvicorn
 from uvicorn.config import LOGGING_CONFIG
 
-from app.handlers.multi_handler import MultiPlatformHandler
+from handlers.multi_handler import MultiPlatformHandler
 
 mph = MultiPlatformHandler()
 

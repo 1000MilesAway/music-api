@@ -1,5 +1,5 @@
 from yandex_music import Client
-from .abs import MusicHandler
+from abs import MusicHandler
 from urllib.parse import urlparse
 
 import logging
