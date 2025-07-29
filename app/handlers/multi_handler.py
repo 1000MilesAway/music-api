@@ -1,7 +1,7 @@
 # from . import spotify, yandex, deezer_handler, youtube
-from spotify_handler import SpotifyHandler
-from deezer_handler import DeezerHandler
-from youtube_handler import YouTubeHandler
+from handlers.spotify_handler import SpotifyHandler
+from handlers.deezer_handler import DeezerHandler
+from handlers.youtube_handler import YouTubeHandler
 from urllib.parse import urlparse
 import os
 

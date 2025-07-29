@@ -2,7 +2,7 @@ import requests
 from urllib.parse import quote
 import re
 
-from abs import MusicHandler
+from handlers.abs import MusicHandler
 
 
 

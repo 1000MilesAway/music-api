@@ -1,7 +1,7 @@
 from ytmusicapi import YTMusic, OAuthCredentials
 from urllib.parse import urlparse, parse_qs
 
-from abs import MusicHandler
+from handlers.abs import MusicHandler
 
 
 class YouTubeHandler(MusicHandler):
