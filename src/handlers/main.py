@@ -4,8 +4,11 @@ from .yandex_handler import YandexHandler
 from .deezer_handler import DeezerHandler
 from .youtube_handler import YouTubeHandler
 from urllib.parse import urlparse
+import os
 
-IS_PROD = False
+
+
+IS_PROD = os.getenv("IS_PROD", False)
 
 if IS_PROD:
     proxies = None
@@ -14,6 +17,8 @@ else:
         "http": "http://127.0.0.1:2080",
         "https": "http://127.0.0.1:2080"
     }
+
+
 
 
 SPOTIFY_CLIENT_ID = "***REMOVED***"
