@@ -1,8 +1,0 @@
-{
- "scope": "https://www.googleapis.com/auth/youtube",
- "token_type": "Bearer",
- "access_token": "***REMOVED***",
- "refresh_token": "***REMOVED***",
- "expires_at": 1753738263,
- "expires_in": 3599
-}
