@@ -37,9 +37,7 @@ class MultiPlatformHandler:
             'deezer': DeezerHandler(proxies),
             'youtube': YouTubeHandler(YT_CLIENT_ID, YT_CLIENT_SECRET, proxies)
         }
-        if IS_PROD:
-            pass
-        else:
+        if not IS_PROD:
             self.handlers["yandex"] = YandexHandler()
     
     def search_track_on_platforms(self, url: str):
