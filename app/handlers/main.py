@@ -1,6 +1,5 @@
 # from . import spotify, yandex, deezer_handler, youtube
 from .spotify_handler import SpotifyHandler
-from .yandex_handler import YandexHandler
 from .deezer_handler import DeezerHandler
 from .youtube_handler import YouTubeHandler
 from urllib.parse import urlparse
@@ -38,6 +37,7 @@ class MultiPlatformHandler:
             'youtube': YouTubeHandler(YT_CLIENT_ID, YT_CLIENT_SECRET, proxies)
         }
         if not IS_PROD:
+            from .yandex_handler import YandexHandler
             self.handlers["yandex"] = YandexHandler()
     
     def search_track_on_platforms(self, url: str):
