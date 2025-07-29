@@ -1,7 +1,14 @@
 from ytmusicapi import YTMusic, OAuthCredentials
 from urllib.parse import urlparse, parse_qs
-
+import os
 from handlers.abs import MusicHandler
+
+IS_PROD = os.getenv("IS_PROD", False)
+
+if not IS_PROD:
+    oauth = 'oauth.json'
+else:
+    oauth = '/app/oauth.json'
 
 
 class YouTubeHandler(MusicHandler):
@@ -13,7 +20,7 @@ class YouTubeHandler(MusicHandler):
         print(self.client)
 
     def _get_client(self):
-        return YTMusic('oauth.json', oauth_credentials=OAuthCredentials(client_id=self.client_id, client_secret=self.client_secret), proxies=self.proxies)
+        return YTMusic(oauth, oauth_credentials=OAuthCredentials(client_id=self.client_id, client_secret=self.client_secret), proxies=self.proxies)
 
     def search_track(self, title: str, artists: str, album: str, release_date: str, duration_ms: str):
         """
