@@ -11,7 +11,7 @@ class SpotifyHandler(MusicHandler):
         self.client_id = client_id
         self.client_secret = client_secret
         self.proxies = proxies
-        self.access_token = self._get_access_token()
+        self._get_access_token()
 
     def _get_access_token(self):
         auth_response = requests.post(
@@ -23,7 +23,7 @@ class SpotifyHandler(MusicHandler):
             },
             proxies=self.proxies
         )
-        return auth_response.json()['access_token']
+        self.access_token = auth_response.json()['access_token']
     
 
     def get_track_info(self, track_url: str):
@@ -50,6 +50,17 @@ class SpotifyHandler(MusicHandler):
                 headers=headers,
                 proxies=self.proxies
             )
+
+            # If unauthorized, refresh token and try again
+            if resp.status_code == 401:
+                self._get_access_token()
+                headers['Authorization'] = f'Bearer {self.access_token}'
+                resp = requests.get(
+                    url=f"https://api.spotify.com/v1/tracks/{track_id}",
+                    headers=headers,
+                    proxies=self.proxies
+                )
+                
             resp.raise_for_status()
             track_data = resp.json()
             
