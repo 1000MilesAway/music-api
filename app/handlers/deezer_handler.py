@@ -1,12 +1,13 @@
 import requests
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 import re
+from fastapi import HTTPException
 
 from handlers.abs import MusicHandler
 
 
 class DeezerHandler(MusicHandler):
-    def __init__(self,  proxies=None):
+    def __init__(self, proxies=None):
         self.proxies = proxies
 
 
@@ -22,11 +23,11 @@ class DeezerHandler(MusicHandler):
         """
         try:
             # Извлекаем ID трека из URL
-            if 'deezer.com/track/' in track_url:
-                track_id = track_url.split('deezer.com/track/')[1].split('?')[0]
-            else:
-                return None
-            
+            track_id = urlparse(track_url).path.split('/')[-1]
+        except Exception as e:
+            raise HTTPException(status_code=404, detail=f"Error parsing url: {e}")  
+         
+        try:
             # Делаем запрос к API Deezer
             response = requests.get(f'https://api.deezer.com/track/{track_id}', proxies=self.proxies)
             response.raise_for_status()
@@ -41,8 +42,7 @@ class DeezerHandler(MusicHandler):
                 'release_date': data['release_date'],
             }
         except Exception as e:
-            print(f'Ошибка при получении информации о треке: {e}')
-            return None
+            raise HTTPException(status_code=501, detail=f"Error getting deezer track: {e}")
 
     def search_track(self, title: str, artists: str, album: str, release_date: str, duration_ms: str):
         """

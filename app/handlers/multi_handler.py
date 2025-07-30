@@ -65,18 +65,19 @@ class MultiPlatformHandler:
             raise Exception()
         
         track_data = handler.get_track_info(url)
-
-        if track_data is None:
-            raise Exception()
+        
         
         for k, v in self.handlers.items():
             if handler == v:
                 continue
-            result = v.search_track(**track_data)
-            if result is None:
-                track_data["album"] = None
+            try:
                 result = v.search_track(**track_data)
-            result_urls[k] = result
+                if result is None:
+                    track_data["album"] = None
+                    result = v.search_track(**track_data)
+                result_urls[k] = result
+            except Exception as e:
+                result_urls[k] = None
         
         return result_urls
 

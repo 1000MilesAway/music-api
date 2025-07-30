@@ -1,6 +1,7 @@
 import requests
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 import re
+from fastapi import HTTPException
 
 from handlers.abs import MusicHandler
 
@@ -36,15 +37,15 @@ class SpotifyHandler(MusicHandler):
         Возвращает:
             dict: Словарь с информацией о треке или None, если не удалось получить данные
         """
-
-        parts = track_url.split('spotify.com/track/')
-        track_id = parts[1].split('?')[0].split('/')[0]
-
-        headers = {
-            'Authorization': f'Bearer {self.access_token}'
-        }
-        
         try:
+            track_id = urlparse(track_url).path.split('/')[-1]
+        except Exception as e:
+            raise HTTPException(status_code=404, detail=f"Error parsing url: {e}")
+        
+
+        try:
+            headers = {'Authorization': f'Bearer {self.access_token}'}
+        
             resp = requests.get(
                 url=f"https://api.spotify.com/v1/tracks/{track_id}",
                 headers=headers,
@@ -60,15 +61,15 @@ class SpotifyHandler(MusicHandler):
                     headers=headers,
                     proxies=self.proxies
                 )
-                
+
             resp.raise_for_status()
             track_data = resp.json()
             
             return self._parse_track_info(track_data)
             
-        except requests.exceptions.RequestException as e:
-            print(f"Error fetching track info: {e}")
-            return None
+        except Exception as e:
+            raise HTTPException(status_code=501, detail=f"Error getting spotify track: {e}")
+
 
     def search_track(self, title: str, artists: str, album: str, release_date: str, duration_ms: str):
         """
@@ -81,10 +82,6 @@ class SpotifyHandler(MusicHandler):
         Возвращает:
             str: URL трека или None, если не удалось найти
         """
-        headers = {
-            'Authorization': f'Bearer {self.access_token}'
-        }
-        
         # Build the search query
         query_parts = []
         if title:
@@ -98,15 +95,17 @@ class SpotifyHandler(MusicHandler):
         query = "%20".join(query_parts)
         
         try:
+            headers = {'Authorization': f'Bearer {self.access_token}'}
             resp = requests.get(url=f"https://api.spotify.com/v1/search?q={query}&type=track&limit=5", headers=headers, proxies=self.proxies)
             resp.raise_for_status()
-            data = resp.json()
-
+            data = resp.json()    
+        except Exception as e:
+            raise HTTPException(status_code=502, detail=f"Error searching spotify track: {e}")
+        
+        try:
             return self._parse_search_results(data, artists, title, album)
-              
-        except requests.exceptions.RequestException as e:
-            print(f"Error searching tracks: {e}")
-            return None
+        except Exception as e:
+            raise HTTPException(status_code=503, detail=f"Error parsing spotify search result: {e}")
         
     def _parse_search_results(self, data, artists, title, album, ):
         # Реализация парсинга результатов поиска

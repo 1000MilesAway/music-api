@@ -2,6 +2,7 @@ from ytmusicapi import YTMusic, OAuthCredentials
 from urllib.parse import urlparse, parse_qs
 import os
 from handlers.abs import MusicHandler
+from fastapi import HTTPException
 
 IS_PROD = os.getenv("IS_PROD", False)
 
@@ -21,25 +22,6 @@ class YouTubeHandler(MusicHandler):
 
     def _get_client(self):
         return YTMusic(oauth, oauth_credentials=OAuthCredentials(client_id=self.client_id, client_secret=self.client_secret), proxies=self.proxies)
-
-    def search_track(self, title: str, artists: str, album: str, release_date: str, duration_ms: str):
-        """
-        Делает поиск трека в YouTube Music по названию и артисту
-        
-        Параметры:
-            title (str): Название трека
-            artists (str): Автор трека
-        
-        Возвращает:
-            str: URL трека или None, если не удалось найти
-        """
-        try:
-            search_results = self.client.search(f"{artists[0]} {title}", filter="songs")
-        
-            return f"https://music.youtube.com/watch?v={search_results[0]['videoId']}"
-        except Exception as e:
-            print(f'Ошибка при получении информации о треке: {e}')
-            return None
 
     def get_track_info(self, track_url: str):
         """
@@ -78,22 +60,31 @@ class YouTubeHandler(MusicHandler):
             
             # Формируем результат
             return self._parse_track_info(song_details, microformat)
-            return {
-                'title': song_details.get('title'),
-                'artists': [song_details.get('author')],
-                'duration_ms': int(song_details.get('lengthSeconds', 0))*1000,
-                # 'thumbnail': song_details.get('thumbnail', {}).get('thumbnails', [{}])[-1].get('url'),
-                # 'viewCount': song_details.get('viewCount'),
-                'release_date': microformat.get('microformatDataRenderer', {}).get('uploadDate'),
-                # 'link': f"https://music.youtube.com/watch?v={video_id}",
-                # 'isExplicit': song_details.get('isExplicit'),
-                'album': None
-            }
+
         
         except Exception as e:
-            print(f'Ошибка при получении информации о треке: {e}')
-            return None
+            raise HTTPException(status_code=501, detail=f"Error getting youtube track: {e}")
 
+    def search_track(self, title: str, artists: str, album: str, release_date: str, duration_ms: str):
+        """
+        Делает поиск трека в YouTube Music по названию и артисту
+        
+        Параметры:
+            title (str): Название трека
+            artists (str): Автор трека
+        
+        Возвращает:
+            str: URL трека или None, если не удалось найти
+        """
+        try:
+            search_results = self.client.search(f"{artists[0]} {title}", filter="songs")
+        except Exception as e:
+            raise HTTPException(status_code=502, detail=f"Error searching youtube track: {e}")
+        
+        try:
+            return f"https://music.youtube.com/watch?v={search_results[0]['videoId']}"
+        except Exception as e:
+            raise HTTPException(status_code=503, detail=f"Error parsing youtube search result: {e}")
 
     def _parse_track_info(self, song_details, microformat):
         title = song_details.get('title')

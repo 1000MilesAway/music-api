@@ -2,6 +2,7 @@ from yandex_music import Client
 from yandex_music.utils.request import Request
 from handlers.abs import MusicHandler
 from urllib.parse import urlparse
+from fastapi import HTTPException
 
 import logging
 logger = logging.getLogger(__name__)
@@ -27,14 +28,17 @@ class YandexHandler(MusicHandler):
         """
         try:
             logger.info(f"Get track info | URL: {track_url}")
-            parsed_url = urlparse(track_url).path
-            id = parsed_url.split("/")[-1]
-            track_data = self.client.tracks(id)
+            track_id = urlparse(track_url).path.split("/")[-1]
+        except Exception as e:
+            raise HTTPException(status_code=404, detail=f"Error parsing url: {e}")
+        
+        try:
+            track_data = self.client.tracks(track_id)
             if not len(track_data):
                 raise Exception
             return self._parse_track_info(track_data[0])
         except Exception as e:
-            raise e
+            raise HTTPException(status_code=501, detail=f"Error getting Yandex track: {e}")
 
     def search_track(self, title: str, artists: str, album: str, release_date: str, duration_ms: str):
         """
@@ -49,26 +53,24 @@ class YandexHandler(MusicHandler):
         """
         query = f"{title} {','.join(artists)}"
 
-        search_result = self.client.search(query, type_="track", playlist_in_best=False)
+        try:
+            search_result = self.client.search(query, type_="track", playlist_in_best=False)
+        except Exception as e:
+            raise HTTPException(status_code=502, detail=f"Error searching Yandex track: {e}")
 
-        if search_result.best:
-            type_ = search_result.best.type
-            best = search_result.best.result
-            if type_ == 'track':
-                artists = ''
-                if best.artists:
-                    artists = ' - ' + ', '.join(artist.name for artist in best.artists)
+        try:
+            return self._parse_search_results(search_result)
+        except Exception as e:
+            raise HTTPException(status_code=503, detail=f"Error parsing Yandex search result: {e}")
 
 
+    def _parse_search_results(self, search_result):
         if search_result.tracks:
             data = search_result.tracks.results
             if len(data) !=0:
                 return f"https://music.yandex.ru/track/{data[0].real_id}"
             else:
-                return 1
-
-    def _parse_search_results(self, artist, track, album, data):
-        pass
+                return None
     
     def _parse_track_info(self, track_data):
         album = None
