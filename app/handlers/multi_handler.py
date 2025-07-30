@@ -53,7 +53,7 @@ class MultiPlatformHandler:
             dict: Словарь с найденными ссылками на различные платформы
         """
         domain = get_domain_from_url_basic(url)
-        result_urls = {}
+        result_responses = {}
 
         handler = None
         for k, v in self.handlers.items():
@@ -71,15 +71,16 @@ class MultiPlatformHandler:
             if handler == v:
                 continue
             try:
-                result = v.search_track(**track_data)
+                result = v.search_track(track_data["title"], track_data["artists"], track_data["album"])
                 if result is None:
-                    track_data["album"] = None
-                    result = v.search_track(**track_data)
-                result_urls[k] = result
+                    result = v.search_track(track_data["title"], track_data["artists"], None)
+                result_responses[k] = result
             except Exception as e:
-                result_urls[k] = None
+                result_responses[k] = None
         
-        return result_urls
+        text = f"{track_data['title']} | {track_data['artists']}"
+
+        return {"services_data": result_responses, "track_data": track_data}
 
 
 def get_domain_from_url_basic(url):

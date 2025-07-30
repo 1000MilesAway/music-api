@@ -40,7 +40,7 @@ class YandexHandler(MusicHandler):
         except Exception as e:
             raise HTTPException(status_code=501, detail=f"Error getting Yandex track: {e}")
 
-    def search_track(self, title: str, artists: str, album: str, release_date: str, duration_ms: str):
+    def search_track(self, title: str, artists: str, album: str):
         """
         Делает поиск трека в Yandex Music по названию и артисту
         
@@ -68,7 +68,10 @@ class YandexHandler(MusicHandler):
         if search_result.tracks:
             data = search_result.tracks.results
             if len(data) !=0:
-                return f"https://music.yandex.ru/track/{data[0].real_id}"
+                return {
+                    "url": f"https://music.yandex.ru/track/{data[0].real_id}",
+                    "image": None
+                }
             else:
                 return None
     
@@ -84,4 +87,5 @@ class YandexHandler(MusicHandler):
                 'album': album,
                 'release_date': track_data.albums[0].release_date,
                 'duration_ms': track_data.duration_ms,
+                "image": None
             }

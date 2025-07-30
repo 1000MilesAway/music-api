@@ -71,7 +71,7 @@ class SpotifyHandler(MusicHandler):
             raise HTTPException(status_code=501, detail=f"Error getting spotify track: {e}")
 
 
-    def search_track(self, title: str, artists: str, album: str, release_date: str, duration_ms: str):
+    def search_track(self, title: str, artists: str, album: str):
         """
         Делает поиск трека в Spotify названию и артисту
         
@@ -132,7 +132,10 @@ class SpotifyHandler(MusicHandler):
         # Sort tracks by match score (highest first)
         best_match = max(tracks, key=match_score)
             
-        return best_match['external_urls']['spotify']
+        return {
+            "url": best_match['external_urls']['spotify'], 
+            "image": best_match['album']['images'][0]["url"]
+            }
     
     def _parse_track_info(self, track_data):
         return {
@@ -141,6 +144,7 @@ class SpotifyHandler(MusicHandler):
                 'album': track_data['album']['name'],
                 'release_date': track_data['album']['release_date'],
                 'duration_ms': track_data['duration_ms'],
+                "image": track_data['album']['images'][0]["url"]
                 # 'popularity': track_data['popularity'],
                 # 'url': track_data['external_urls']['spotify'],
                 # 'uri': track_data['uri']

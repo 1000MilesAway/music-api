@@ -65,7 +65,7 @@ class YouTubeHandler(MusicHandler):
         except Exception as e:
             raise HTTPException(status_code=501, detail=f"Error getting youtube track: {e}")
 
-    def search_track(self, title: str, artists: str, album: str, release_date: str, duration_ms: str):
+    def search_track(self, title: str, artists: str, album: str):
         """
         Делает поиск трека в YouTube Music по названию и артисту
         
@@ -82,7 +82,10 @@ class YouTubeHandler(MusicHandler):
             raise HTTPException(status_code=502, detail=f"Error searching youtube track: {e}")
         
         try:
-            return f"https://music.youtube.com/watch?v={search_results[0]['videoId']}"
+            return {
+                "url": f"https://music.youtube.com/watch?v={search_results[0]['videoId']}", 
+                "image": None
+                }
         except Exception as e:
             raise HTTPException(status_code=503, detail=f"Error parsing youtube search result: {e}")
 
@@ -98,5 +101,6 @@ class YouTubeHandler(MusicHandler):
             'release_date': microformat.get('microformatDataRenderer', {}).get('uploadDate'),
             # 'link': f"https://music.youtube.com/watch?v={video_id}",
             # 'isExplicit': song_details.get('isExplicit'),
-            'album': None
+            'album': None,
+            "image": song_details.get('thumbnail', {}).get('thumbnails', [{}])[-1].get('url'),
         }

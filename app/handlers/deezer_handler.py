@@ -40,11 +40,12 @@ class DeezerHandler(MusicHandler):
                 'album': data['album']['title'],
                 'duration_ms': data['duration']*1000,
                 'release_date': data['release_date'],
+                "image": data['album']['cover_big']
             }
         except Exception as e:
             raise HTTPException(status_code=501, detail=f"Error getting deezer track: {e}")
 
-    def search_track(self, title: str, artists: str, album: str, release_date: str, duration_ms: str):
+    def search_track(self, title: str, artists: str, album: str):
         """
         Делает поиск трека в Deezer названию и артисту
         
@@ -95,7 +96,10 @@ class DeezerHandler(MusicHandler):
             # Sort tracks by match score (highest first)
             best_match = max(tracks, key=match_score)
             
-            return best_match['link']
+            return {
+                "url": best_match['link'],
+                "image": best_match['album']['cover_big']
+            }
         
         except requests.exceptions.RequestException as e:
             print(f"Error searching Deezer tracks: {e}")
