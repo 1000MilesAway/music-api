@@ -7,6 +7,7 @@ from urllib.parse import urlparse
 import os
 
 
+from fastapi import HTTPException
 
 IS_PROD = os.getenv("IS_PROD", False)
 
@@ -63,8 +64,9 @@ class MultiPlatformHandler:
         
         if handler is None:
             raise Exception()
-        
+
         track_data = handler.get_track_info(url)
+
         
         
         for k, v in self.handlers.items():

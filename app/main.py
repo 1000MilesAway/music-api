@@ -45,7 +45,6 @@ async def health_check():
 @app.post("/tracks/find", tags=["Music"])
 def find_tracks(data: FindTrack): #token: Annotated[str, Depends(oauth2_scheme)], 
     result = mph.search_track_on_platforms(data.url)
-
     return result
 
 
