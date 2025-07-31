@@ -55,7 +55,7 @@ class User(Base):
     __tablename__ = 'users'
 
     id = Column(Integer, primary_key=True, nullable=False) #ID из телеги
-    tg_id = Column(Integer, primary_key=True)
+    tg_id = Column(Integer)
     username = Column(String(50)) #Username из телеги (у кого то нету)
 
     role_id = Column(Integer, ForeignKey('roles.id', ondelete='SET DEFAULT'), nullable=False, default=1)
@@ -81,30 +81,6 @@ if __name__ == "__main__":
     Session = sessionmaker(bind=engine)
     db = Session()
 
-    # # Добавляем базовые роли
-    # if 1:#not db.query(Role).count():
-    #     roles = [
-    #         Role(id=1, name="admin"),
-    #         Role(id=2, name="user"),
-    #         Role(id=3, name="partner")
-    #     ]
-    #     db.add_all(roles)
-
-    # # Добавляем типы подписок
-    # if 1:#not db.query(Sub).count():
-    #     subs = [
-    #         Sub(id=1, name="free"),
-    #         Sub(id=2, name="vip"),
-    #         Sub(id=3, name="unlimited"),
-    #         Sub(id=4, name="none")
-    #     ]
-    #     db.add_all(subs)
-    
-    # db.commit()
-
-    conn = {"ip_address":"188.253.20.107","hostname": "https://chapmanorange.space", "panel_port": 46403, "login": "6ScvgpoGkG", "passw": "4jwtZu7haw", "web_path": "bKFaTunIHMaurA7", "is_issuing": True, "max_users": 500}
-    new_node = Node(**conn)
-    db.add(new_node)
     new_user = User(id=***REMOVED***, node_id=1)
     db.add(new_user)
     db.commit()
