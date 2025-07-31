@@ -1,0 +1,274 @@
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import joinedload
+from models import  User, Role, Sub, Node, Plan, Payment
+from database import get_db
+
+# Инициализация базы данных
+# engine = create_engine('sqlite:///myfile.db', echo=True)
+# SessionLocal = scoped_session(sessionmaker(bind=engine))
+SessionLocal = get_db
+
+class CRUD:
+    def __init__(self, session):
+        self.session = session
+
+    # ---------------------- User CRUD ----------------------
+    def create_user(self, user_data: dict):
+        try:
+            new_user = User(**user_data)
+            self.session.add(new_user)
+            self.session.commit()
+            return new_user
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error creating user: {str(e)}")
+            return None
+
+    def get_user(self, user_id: int):
+        try:
+            return self.session.query(User).filter(User.id == user_id).first()
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error updating node: {str(e)}")
+            return None
+        
+    def get_all_users(self):
+        try:
+            return self.session.query(User).all()
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error updating node: {str(e)}")
+            return None
+        
+    def update_user(self, user_id: int, update_data: dict):
+        try:
+            user = self.get_user(user_id)
+            if user:
+                for key, value in update_data.items():
+                    setattr(user, key, value)
+                self.session.commit()
+                return user
+            return None
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error updating user: {str(e)}")
+            return None
+
+    def delete_user(self, user_id: int):
+        try:
+            user = self.get_user(user_id)
+            if user:
+                self.session.delete(user)
+                self.session.commit()
+                return True
+            return False
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error deleting user: {str(e)}")
+            return False
+
+    # ---------------------- Role CRUD ----------------------
+    def create_role(self, name: str):
+        try:
+            new_role = Role(name=name)
+            self.session.add(new_role)
+            self.session.commit()
+            return new_role
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error creating role: {str(e)}")
+            return None
+
+    def get_role(self, role_id: int):
+        try:
+            return self.session.query(Role).filter(Role.id == role_id).first()
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error updating node: {str(e)}")
+            return None
+        
+    def get_role_by_name(self, name: str):
+        try:
+            return self.session.query(Role).filter(Role.name == name).first()
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error updating node: {str(e)}")
+            return None
+        
+    def get_all_roles(self):
+        try:
+            return self.session.query(Role).all()
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error updating node: {str(e)}")
+            return None
+        
+    def update_role(self, role_id: int, new_name: str):
+        try:
+            role = self.get_role(role_id)
+            if role:
+                role.name = new_name
+                self.session.commit()
+                return role
+            return None
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error updating role: {str(e)}")
+            return None
+
+    def delete_role(self, role_id: int):
+        try:
+            role = self.get_role(role_id)
+            if role:
+                self.session.delete(role)
+                self.session.commit()
+                return True
+            return False
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error deleting role: {str(e)}")
+            return False
+
+    # ---------------------- Sub CRUD ----------------------
+    def create_sub(self, name: str):
+        try:
+            new_sub = Sub(name=name)
+            self.session.add(new_sub)
+            self.session.commit()
+            return new_sub
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error creating sub: {str(e)}")
+            return None
+
+    def get_sub(self, sub_id: int):
+        return self.session.query(Sub).filter(Sub.id == sub_id).first()
+
+    def get_sub_by_name(self, name: str):
+        return self.session.query(Sub).filter(Sub.name == name).first()
+
+    def get_all_subs(self):
+        return self.session.query(Sub).all()
+
+    def update_sub(self, sub_id: int, new_name: str):
+        try:
+            sub = self.get_sub(sub_id)
+            if sub:
+                sub.name = new_name
+                self.session.commit()
+                return sub
+            return None
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error updating sub: {str(e)}")
+            return None
+
+    def delete_sub(self, sub_id: int):
+        try:
+            sub = self.get_sub(sub_id)
+            if sub:
+                self.session.delete(sub)
+                self.session.commit()
+                return True
+            return False
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error deleting sub: {str(e)}")
+            return False
+
+
+
+    # ---------------------- Advanced Methods ---------------------- 
+    def change_user_role(self, user_id: int, role_id: int):
+        return self.update_user(user_id, {"role_id": role_id})
+
+    def change_user_subscription(self, user_id: int, sub_id: int):
+        return self.update_user(user_id, {"sub_id": sub_id})
+
+    def get_users_by_role(self, role_id: int):
+        return self.session.query(User).filter(User.role_id == role_id).all()
+
+    def get_users_by_sub(self, sub_id: int):
+        return self.session.query(User).filter(User.sub_id == sub_id).all()
+    
+    def get_all_plans(self):
+        try:
+            return self.session.query(Plan).filter(Plan.total_price > 0).all()
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error updating node: {str(e)}")
+            return None
+
+    def get_plan_by_id(self, plan_id: int):
+        try:
+            return self.session.query(Plan).filter(Plan.id == plan_id).first()
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error getting plan: {str(e)}")
+            return False
+        
+    def create_payment(self, data: dict):
+        try:
+            new_payment = Payment(**data)
+            self.session.add(new_payment)
+            self.session.commit()
+            return new_payment
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error creating payment: {str(e)}")
+            return None
+
+    def close(self):
+        self.session.close()
+
+# Пример использования
+if __name__ == "__main__":
+    crud = CRUD()
+    
+    # Инициализация базовых данных
+    if not crud.get_role_by_name("admin"):
+        roles = [
+            {"id": 1, "name": "admin"},
+            {"id": 2, "name": "user"},
+            {"id": 3, "name": "partner"}
+        ]
+        for role in roles:
+            crud.create_role(role)
+    
+    if not crud.get_sub_by_name("free"):
+        subs = [
+            {"id": 1, "name": "free"},
+            {"id": 2, "name": "vip"},
+            {"id": 3, "name": "unlimited"},
+            {"id": 4, "name": "none"}
+        ]
+        for sub in subs:
+            crud.create_sub(sub)
+
+    
+    # Создание пользователя
+    user_data = {
+        "id": 123456789,
+        "username": "test_user",
+        "role_id": 2,
+        "sub_id": 2,
+    }
+    user = crud.create_user(user_data)
+    
+    # Примеры использования
+    print("User created:", user.username)
+    
+    # Обновление пользователя
+    crud.update_user(user.id, {"username": "updated_user"})
+    updated_user = crud.get_user(user.id)
+    print("Updated username:", updated_user.username)
+    
+    # Получение пользователей по роли
+    users = crud.get_users_by_role(2)
+    print(f"Users with role 'user': {[u.username for u in users]}")
+    
+    # Удаление
+    crud.delete_user(user.id)
+    print("User deleted")
+    
+    crud.close()

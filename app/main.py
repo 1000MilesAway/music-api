@@ -3,13 +3,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordBearer
 from pydantic import BaseModel
 from typing import List, Optional, Annotated
+from datetime import datetime, timedelta
+from sqlalchemy.orm import Session
+
 
 import uvicorn
 from uvicorn.config import LOGGING_CONFIG
 
 from handlers.multi_handler import MultiPlatformHandler
+from db.database import get_db
+from db.crud import CRUD
 
-mph = MultiPlatformHandler()
 
 app = FastAPI(
     title="WyroMusic API",
@@ -33,14 +37,51 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+mph = MultiPlatformHandler()
+
+class UserBase(BaseModel):
+    id: int
+    tg_id: int
+    username: Optional[str] = None
+    role_id: int = 1
+    sub_id: Optional[int] = None
+    ref_id: Optional[int] = None
+    node_id: Optional[int] = None
+    sub_expire: Optional[datetime] = None
+    vless_key: Optional[str] = None
+
+
+class UserCreate(BaseModel):
+    tg_id: int
+    username: Optional[str] = None
+
+class UserUpdate(BaseModel):
+    username: Optional[str] = None
+    role_id: Optional[int] = None
+    sub_id: Optional[int] = None
+    ref_id: Optional[int] = None
+    node_id: Optional[int] = None
+    sub_expire: Optional[datetime] = None
+    vless_key: Optional[str] = None
+
 class FindTrack(BaseModel):
     url: str
+# Dependency для получения экземпляра CRUD
+def get_crud(db: Session = Depends(get_db)):
+    return CRUD(db)
 
 # Health check endpoint
 @app.get("/health")
 async def health_check():
     return {"status": "ok", "message": "API is running"}
 
+# ---------------------- User Endpoints ----------------------
+@app.post("/users/", response_model=UserBase, tags=["Users"])
+def create_user(user: UserCreate, crud: CRUD = Depends(get_crud)):
+    db_user = crud.create_user(user.dict())
+    if not db_user:
+        raise HTTPException(status_code=400, detail="User creation failed")
+    return db_user
 
 @app.post("/tracks/find", tags=["Music"])
 def find_tracks(data: FindTrack): #token: Annotated[str, Depends(oauth2_scheme)], 

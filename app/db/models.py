@@ -24,8 +24,6 @@ class Sub(Base):
 
     users = relationship("User", back_populates="sub_ref")
 
-
-
 class Payment(Base):
     __tablename__ = 'payments'
 
@@ -68,14 +66,12 @@ class User(Base):
     updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
     sub_expire = Column(DateTime)
 
-    vless_key = Column(String(255))
+    lang = Column(String(20))
 
     # Связи
     payments = relationship("Payment")
     role_ref = relationship("Role", back_populates="users", foreign_keys=[role_id])
     sub_ref = relationship("Sub", back_populates="users", foreign_keys=[sub_id])
-
-    # ref_id_ref = relationship("User", back_populates="users", cascade=, foreign_keys=[ref_id])
 
 
 if __name__ == "__main__":
