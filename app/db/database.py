@@ -65,21 +65,12 @@ def init_db():
 
         if not db.query(Plan).count():
             plans = [
-                Plan(id=1, name="Демо", total_price=0, amount=7, month_price=0, sale=0),
-                Plan(id=2, name="1 месяц", total_price=250, amount=1, month_price=250, sale=0),
-                Plan(id=3, name="6 месяцев", total_price=1350, amount=6, month_price=225, sale=10),
-                Plan(id=4, name="12 месяцев", total_price=2400, amount=12, month_price=200, sale=20)
+                Plan(id=1, total_price=0, amount=7),
+                Plan(id=2, total_price=250, amount=1),
+                Plan(id=3, total_price=1350, amount=6),
+                Plan(id=4, total_price=2400, amount=12)
             ]
             db.add_all(plans)
-
-        if not db.query(Node).count():
-            nodes = [
-                Node(id=1, name="v1", ip_address="188.253.20.107", 
-                     hostname="chapmanorange.space", panel_port="46403", 
-                     web_path="bKFaTunIHMaurA7", login="6ScvgpoGkG", 
-                     passw="4jwtZu7haw", country="LV", is_issuing=True),
-            ]
-            db.add_all(nodes)
 
         db.commit()
     except Exception as e:
