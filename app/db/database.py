@@ -2,7 +2,7 @@ import os
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker, scoped_session
 from dotenv import load_dotenv
-from models import Base, User, Role, Sub, Node, Plan
+from db.models import Base, User, Role, Sub, Node, Plan
 
 load_dotenv()
 

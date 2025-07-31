@@ -1,7 +1,7 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload
-from models import  User, Role, Sub, Node, Plan, Payment
-from database import get_db
+from db.models import  User, Role, Sub, Node, Plan, Payment
+from db.database import get_db
 
 # Инициализация базы данных
 # engine = create_engine('sqlite:///myfile.db', echo=True)
