@@ -59,7 +59,7 @@ class User(Base):
     username = Column(String(50)) #Username из телеги (у кого то нету)
 
     role_id = Column(Integer, ForeignKey('roles.id', ondelete='SET DEFAULT'), nullable=False, default=1)
-    sub_id = Column(Integer, ForeignKey('subs.id', ondelete='SET DEFAULT'), default=None)
+    sub_id = Column(Integer, ForeignKey('subs.id', ondelete='SET DEFAULT'), default=1)
     ref_id = Column(Integer, ForeignKey('users.id', ondelete='SET NULL'))
 
 
