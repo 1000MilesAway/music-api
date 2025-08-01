@@ -98,7 +98,7 @@ def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
         user = crud.get_user(data.user_id)
     elif data.tg_id:
         # user_id = crud.get_user_tg(data.user_id).id
-        user = crud.get_user_tg(data.user_id)
+        user = crud.get_user_tg(data.tg_id)
     else:
         raise HTTPException(status_code=403)
 
