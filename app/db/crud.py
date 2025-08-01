@@ -186,7 +186,20 @@ class CRUD:
 
 
 
-    # ---------------------- Advanced Methods ---------------------- 
+    # ---------------------- Advanced Methods ----------------------
+    def is_search_available(self, user_id: int):
+        try:
+            user = self.get_user(user_id)
+            if user.sub_id > 1:
+                return True
+            if user.api_uses > 0:
+                return True
+            return False
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error: {str(e)}")
+            return False
+     
     def change_user_role(self, user_id: int, role_id: int):
         return self.update_user(user_id, {"role_id": role_id})
 

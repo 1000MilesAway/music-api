@@ -63,6 +63,8 @@ class UserTgCreate(BaseModel):
 #     vless_key: Optional[str] = None
 
 class FindTrack(BaseModel):
+    user_id: Optional[int] = None
+    tg_id: Optional[int] = None
     url: str
 # Dependency для получения экземпляра CRUD
 def get_crud(db: Session = Depends(get_db)):
@@ -90,7 +92,23 @@ def get_user_tg(user_id: int, crud: CRUD = Depends(get_crud)):
 
 
 @app.post("/tracks/find", tags=["Music"])
-def find_tracks(data: FindTrack): #token: Annotated[str, Depends(oauth2_scheme)], 
+def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annotated[str, Depends(oauth2_scheme)], 
+    if data.user_id:
+        # user_id = data.user_id
+        user = crud.get_user(data.user_id)
+    elif data.tg_id:
+        # user_id = crud.get_user_tg(data.user_id).id
+        user = crud.get_user_tg(data.user_id)
+    else:
+        return 403
+
+    if user is None:
+        return 403
+
+    if user.sub_id == 1 and user.api_uses == 0:
+        return 501
+
+
     result = mph.search_track_on_platforms(data.url)
     return result
 

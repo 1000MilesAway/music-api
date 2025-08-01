@@ -1,12 +1,5 @@
 import requests
 
-storefront = "RU"
-url = f"https://api.music.apple.com/v1/catalog/{storefront}/search"
-
-data = {"term": "james+br"}
-headers = {'Authorization': f'Bearer ***REMOVED***'}
-
-
 def generate_token():
     headers = {
         "alg": "ES256",
@@ -48,6 +41,3 @@ def search_apple_music(term, country="us", limit=5, types="songs"):
 # Example usage
 results = search_apple_music("The Weeknd", limit=3)
 print(results)
-resp = requests.get(url, headers=headers, data=data)
-
-print(resp)
