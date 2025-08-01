@@ -100,13 +100,13 @@ def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
         # user_id = crud.get_user_tg(data.user_id).id
         user = crud.get_user_tg(data.user_id)
     else:
-        return 403
+        raise HTTPException(status_code=403)
 
     if user is None:
-        return 403
+        raise HTTPException(status_code=403)
 
     if user.sub_id == 1 and user.api_uses == 0:
-        return 501
+        raise HTTPException(status_code=501, detail=f"User exceed search quota")
 
 
     result = mph.search_track_on_platforms(data.url)
