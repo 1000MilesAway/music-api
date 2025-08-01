@@ -67,6 +67,7 @@ class User(Base):
     sub_expire = Column(DateTime)
 
     lang = Column(String(20))
+    api_uses = Column(Integer, default=50)
 
     # Связи
     payments = relationship("Payment")

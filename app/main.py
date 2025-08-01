@@ -46,23 +46,21 @@ class UserBase(BaseModel):
     role_id: int = 1
     sub_id: Optional[int] = None
     ref_id: Optional[int] = None
-    node_id: Optional[int] = None
     sub_expire: Optional[datetime] = None
-    vless_key: Optional[str] = None
 
 
-class UserCreate(BaseModel):
+class UserTgCreate(BaseModel):
     tg_id: int
     username: Optional[str] = None
 
-class UserUpdate(BaseModel):
-    username: Optional[str] = None
-    role_id: Optional[int] = None
-    sub_id: Optional[int] = None
-    ref_id: Optional[int] = None
-    node_id: Optional[int] = None
-    sub_expire: Optional[datetime] = None
-    vless_key: Optional[str] = None
+# class UserUpdate(BaseModel):
+#     username: Optional[str] = None
+#     role_id: Optional[int] = None
+#     sub_id: Optional[int] = None
+#     ref_id: Optional[int] = None
+#     node_id: Optional[int] = None
+#     sub_expire: Optional[datetime] = None
+#     vless_key: Optional[str] = None
 
 class FindTrack(BaseModel):
     url: str
@@ -76,12 +74,20 @@ async def health_check():
     return {"status": "ok", "message": "API is running"}
 
 # ---------------------- User Endpoints ----------------------
-@app.post("/users/", response_model=UserBase, tags=["Users"])
-def create_user(user: UserCreate, crud: CRUD = Depends(get_crud)):
+@app.post("/users/tg/", response_model=UserBase, tags=["Users"])
+def create_user(user: UserTgCreate, crud: CRUD = Depends(get_crud)):
     db_user = crud.create_user(user.dict())
     if not db_user:
         raise HTTPException(status_code=400, detail="User creation failed")
     return db_user
+
+@app.get("/users/tg/{user_id}", response_model=UserBase, tags=["Users"])
+def get_user_tg(user_id: int, crud: CRUD = Depends(get_crud)):
+    db_user = crud.get_user(user_id)
+    if db_user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    return db_user
+
 
 @app.post("/tracks/find", tags=["Music"])
 def find_tracks(data: FindTrack): #token: Annotated[str, Depends(oauth2_scheme)], 

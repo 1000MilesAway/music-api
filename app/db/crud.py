@@ -32,6 +32,14 @@ class CRUD:
             print(f"Error updating node: {str(e)}")
             return None
         
+    def get_user_tg(self, user_id: int):
+        try:
+            return self.session.query(User).filter(User.tg_id == user_id).first()
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error updating node: {str(e)}")
+            return None
+        
     def get_all_users(self):
         try:
             return self.session.query(User).all()
