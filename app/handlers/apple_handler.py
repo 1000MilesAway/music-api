@@ -23,7 +23,14 @@ class AppleHandler(MusicHandler):
             dict: Словарь с информацией о треке или None, если не удалось получить данные
         """
         try:
-            track_id = urlparse(track_url).path.split('/')[-1]
+            format = urlparse(track_url).path.split('/')[2]
+            if format == "album":
+                track_id = track_url.split("i=")[-1]
+            elif format == "song":
+                track_id = urlparse(track_url).path.split('/')[-1]
+            else:
+                raise HTTPException(status_code=404, detail=f"Error parsing url: {e}")
+
         except Exception as e:
             raise HTTPException(status_code=404, detail=f"Error parsing url: {e}")
         
@@ -37,7 +44,7 @@ class AppleHandler(MusicHandler):
             return self._parse_track_info(track_data)
             
         except Exception as e:
-            raise HTTPException(status_code=501, detail=f"Error getting spotify track: {e}")
+            raise HTTPException(status_code=501, detail=f"Error getting Apple track: {e}")
         
 
     def _parse_track_info(self, track_data):
