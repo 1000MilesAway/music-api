@@ -5,14 +5,28 @@ from pydantic import BaseModel
 from typing import List, Optional, Annotated
 from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
-
+import os
 
 import uvicorn
 from uvicorn.config import LOGGING_CONFIG
 
 from handlers.multi_handler import MultiPlatformHandler
-from db.database import get_db
-from db.crud import CRUD
+
+IS_PROD = os.getenv("IS_PROD", False)
+
+if IS_PROD:
+    from db.database import get_db
+    from db.crud import CRUD
+    # Dependency для получения экземпляра CRUD
+    def get_crud(db: Session = Depends(get_db)):
+        return CRUD(db)
+
+else:
+    # CRUD mock
+    class CRUD:
+        pass
+    def get_crud():
+        return CRUD()
 
 
 app = FastAPI(
@@ -66,9 +80,6 @@ class FindTrack(BaseModel):
     user_id: Optional[int] = None
     tg_id: Optional[int] = None
     url: str
-# Dependency для получения экземпляра CRUD
-def get_crud(db: Session = Depends(get_db)):
-    return CRUD(db)
 
 # Health check endpoint
 @app.get("/health")
@@ -93,20 +104,21 @@ def get_user_tg(user_id: int, crud: CRUD = Depends(get_crud)):
 
 @app.post("/tracks/find", tags=["Music"])
 def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annotated[str, Depends(oauth2_scheme)], 
-    if data.user_id:
-        # user_id = data.user_id
-        user = crud.get_user(data.user_id)
-    elif data.tg_id:
-        # user_id = crud.get_user_tg(data.user_id).id
-        user = crud.get_user_tg(data.tg_id)
-    else:
-        raise HTTPException(status_code=403)
+    if IS_PROD:
+        if data.user_id:
+            # user_id = data.user_id
+            user = crud.get_user(data.user_id)
+        elif data.tg_id:
+            # user_id = crud.get_user_tg(data.user_id).id
+            user = crud.get_user_tg(data.tg_id)
+        else:
+            raise HTTPException(status_code=403)
 
-    if user is None:
-        raise HTTPException(status_code=403)
+        if user is None:
+            raise HTTPException(status_code=403)
 
-    if user.sub_id == 1 and user.api_uses == 0:
-        raise HTTPException(status_code=501, detail=f"User exceed search quota")
+        if user.sub_id == 1 and user.api_uses == 0:
+            raise HTTPException(status_code=501, detail=f"User exceed search quota")
 
 
     result = mph.search_track_on_platforms(data.url)

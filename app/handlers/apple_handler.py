@@ -1,0 +1,137 @@
+import requests
+from urllib.parse import quote, urlparse
+import re
+from fastapi import HTTPException
+
+from handlers.abs import MusicHandler
+
+
+class AppleHandler(MusicHandler):
+    def __init__(self, token, proxies=None):
+        self.proxies = proxies
+        self.access_token = token
+    
+
+    def get_track_info(self, track_url: str):
+        """
+        Получает информацию о треке из Spotify по ссылке
+        
+        Параметры:
+            url (str): Ссылка на трек в Spotify (например, 'https://open.spotify.com/track/4EC81w5nKG5tZlkHyKT2vO')
+        
+        Возвращает:
+            dict: Словарь с информацией о треке или None, если не удалось получить данные
+        """
+        try:
+            track_id = urlparse(track_url).path.split('/')[-1]
+        except Exception as e:
+            raise HTTPException(status_code=404, detail=f"Error parsing url: {e}")
+        
+
+        try:
+            headers = {"Authorization": f"Bearer {self.access_token}"}
+            resp = requests.get(f"https://api.music.apple.com/v1/catalog/US/songs/{track_id}", headers=headers, proxies=self.proxies)
+            resp.raise_for_status()
+            track_data = resp.json()
+            
+            return self._parse_track_info(track_data)
+            
+        except Exception as e:
+            raise HTTPException(status_code=501, detail=f"Error getting spotify track: {e}")
+        
+
+    def _parse_track_info(self, track_data):
+        track_data = track_data["data"][0]["attributes"]
+        return {
+                'title': track_data['name'],
+                'artists': [track_data["artistName"]],
+                'album': track_data['albumName'],
+                'release_date': track_data['releaseDate'],
+                'duration_ms': track_data['durationInMillis'],
+                "image": self._get_image_url(track_data)
+                # 'popularity': track_data['popularity'],
+                # 'url': track_data['external_urls']['spotify'],
+                # 'uri': track_data['uri']
+            }
+
+
+    def search_track(self, title: str, artists: str, album: str, types="songs"):
+        """
+        Делает поиск трека в Spotify названию и артисту
+        
+        Параметры:
+            title (str): Название трека
+            artists (str): Автор трека
+        
+        Возвращает:
+            str: URL трека или None, если не удалось найти
+        """
+        # Build the search query
+        query_parts = []
+        if title:
+            query_parts.append(f"{title}")
+        if artists:
+            query_parts.append(f"{artists[0]}")
+            # query_parts.append(f"artist:{quote(', '.join(artists))}")
+        if album:
+            query_parts.append(f"{album}")
+        term = " ".join(query_parts)
+        params = {
+            "term": term,
+            "limit": 5,
+            "types": types,
+        }
+        
+        
+        try:
+            headers = {"Authorization": f"Bearer {self.access_token}"}
+            response = requests.get(f"https://api.music.apple.com/v1/catalog/US/search", headers=headers, params=params, proxies=self.proxies)
+            data = response.json() 
+        except Exception as e:
+            raise HTTPException(status_code=502, detail=f"Error searching Apple track: {e}")
+    
+        try:
+            return self._parse_search_results(data, artists, title, album)
+        except Exception as e:
+            raise HTTPException(status_code=503, detail=f"Error parsing Apple search result: {e}")
+
+
+    def _parse_search_results(self, data, artists, title, album, ):
+        tracks = data["results"]["songs"].get("data", [])
+        if not tracks:
+            return None
+
+        def match_score(t):
+            t=t["attributes"]
+            score = 0
+
+            # Check if artist name matches (case insensitive)
+            for artist in artists:
+                if re.sub(r'[\.]', '', artist.lower()) in re.sub(r'[\.]', '', t["artistName"].lower()): 
+                    score += 1
+
+
+            # Check if track name is similar
+            if re.sub(r'[\.]', '', title.lower()) in re.sub(r'[\.]', '', t['name'].lower()):
+            # if track.lower() in t['name'].lower():
+                score += 1
+
+        
+            # If album was provided, check for album match
+            # if album and any(album.lower() in t['album']['name'].lower() for a in t['artists']):
+            #     score += 1
+
+            # score += t['popularity'] * 0.01
+            return score
+
+        best_match = max(tracks, key=match_score)
+        
+        return {
+            "url": best_match['attributes']['url'], 
+            "image": self._get_image_url(best_match['attributes'])
+            }
+    
+    def _get_image_url(self, data):
+        img_data = data['artwork']
+        url = img_data["url"].format(w = 512, h = 512)
+        return url
