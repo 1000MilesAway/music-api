@@ -35,11 +35,11 @@ class MultiPlatformHandler:
     """
     def __init__(self):
         self.handlers = {
-            'spotify': SpotifyHandler(SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, proxies),
-            'deezer': DeezerHandler(proxies),
-            'youtube': YouTubeHandler(YT_CLIENT_ID, YT_CLIENT_SECRET, proxies),
+            "apple": AppleHandler(APPLE_TOKEN, proxies),
+            "youtube": YouTubeHandler(YT_CLIENT_ID, YT_CLIENT_SECRET, proxies),
             "yandex": YandexHandler(),
-            "apple": AppleHandler(APPLE_TOKEN, proxies)
+            "deezer": DeezerHandler(proxies),
+            "spotify": SpotifyHandler(SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, proxies),
         }
         # if not IS_PROD:
         #     from .yandex_handler import YandexHandler
