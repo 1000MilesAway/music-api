@@ -105,3 +105,59 @@ class DeezerHandler(MusicHandler):
             print(f"Error searching Deezer tracks: {e}")
             return None
 
+
+    def search_album(self, artists: str, album: str, album_type: str):
+        """
+        Делает поиск трека в Deezer названию и артисту
+        
+        Параметры:
+            title (str): Название трека
+            artists (str): Автор трека
+        
+        Возвращает:
+            str: URL трека или None, если не удалось найти
+        """
+        try:
+            query_parts = []
+            if artists:
+                artist_filter = f"artist:\"{artists[0]}\""
+                query_parts.append(artist_filter)
+            if album:
+                album_filter = f"album:\"{album}\""
+                query_parts.append(album_filter)
+            
+            query = " ".join(query_parts)
+            query = quote(query)
+
+            resp = requests.get(url=f"https://api.deezer.com/search?q={query}", proxies=self.proxies)
+            resp.raise_for_status()
+            data = resp.json()
+            
+            tracks = data.get('data', [])
+            if not tracks:
+                return None
+                
+            # Find the best match by comparing artist and track name
+            def match_score(t):
+                score = 0
+                # Check if artist name matches (case insensitive)
+                if re.sub(r'[\.]', '', artists[0].lower()) in re.sub(r'[\.]', '', t['artist']['name'].lower()):
+                    score += 1
+                # If album was provided, check for album match
+                if album and album.lower() in t['album']['title'].lower():
+                    score += 1
+                    if t["type"] == "track" and album_type == "single":
+                        score += 1
+                return score
+                
+            # Sort tracks by match score (highest first)
+            best_match = max(tracks, key=match_score)
+            
+            return {
+                "url": f"https://deezer.com/ru/album/{best_match['album']['id']}",
+                "image": best_match['album']['cover_big']
+            }
+        
+        except requests.exceptions.RequestException as e:
+            print(f"Error searching Deezer tracks: {e}")
+            return None

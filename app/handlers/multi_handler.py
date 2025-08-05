@@ -41,9 +41,6 @@ class MultiPlatformHandler:
             "deezer": DeezerHandler(proxies),
             "spotify": SpotifyHandler(SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, proxies),
         }
-        # if not IS_PROD:
-        #     from .yandex_handler import YandexHandler
-        #     self.handlers["yandex"] = YandexHandler()
     
     def search_track_on_platforms(self, url: str):
         """
@@ -67,7 +64,7 @@ class MultiPlatformHandler:
         if handler is None:
             raise Exception()
 
-        track_data = handler.get_track_info(url)
+        track_data = handler.get_album_info(url)
 
         
         
@@ -86,6 +83,47 @@ class MultiPlatformHandler:
 
         return {"services_data": result_responses, "track_data": track_data}
 
+    def search_album_on_platforms(self, url: str):
+        """
+        Делает поиск по платформам из полученных из ссылки данных
+        
+        Параметры:
+            url (str): Ссылка на альбом в одной из платформ (youtube, deezer не поддерживаются)
+        
+        Возвращает:
+            dict: Словарь с найденными ссылками на различные платформы
+        """
+        domain = get_domain_from_url_basic(url)
+        result_responses = {}
+
+        handler = None
+        for k, v in self.handlers.items():
+            if handler in ["youtube", "deezer"]:
+                continue
+            if k in domain:
+                handler = self.handlers[k]
+                break
+        
+        if handler is None:
+            raise Exception()
+
+        track_data = handler.get_album_info(url)
+
+        
+        
+        for k, v in self.handlers.items():
+            if handler == v:
+                continue
+            if handler in ["youtube"]:
+                continue
+            try:
+                result = v.search_album(track_data["artists"], track_data["album"], track_data["type"])
+                result_responses[k] = result
+            except Exception as e:
+                result_responses[k] = None
+        
+
+        return {"services_data": result_responses, "track_data": track_data}
 
 def get_domain_from_url_basic(url):
     parsed_url = urlparse(url)
@@ -94,14 +132,14 @@ def get_domain_from_url_basic(url):
 
 
 if __name__ == '__main__':
-    # user_url = "https://music.yandex.ru/album/385258/track/3581309"
+    user_url = "https://music.yandex.ru/album/385258/track/3581309"
     # user_url = "https://open.spotify.com/track/62oaDoBveZxvZb94ziiMXi"
     # user_url = "https://www.deezer.com/track/10240180"
-    user_url = "https://music.youtube.com/watch?v=sy1dYFGkPUE"
+    # user_url = "https://music.youtube.com/watch?v=sy1dYFGkPUE"
 
     # user_url = "https://music.yandex.ru/album/7019818/track/50688531"
 
     fac = MultiPlatformHandler()
-    results = fac.search_track_on_platforms(user_url)
+    results = fac.search_album_on_platforms(user_url)
     print(results)
     # get_tracks_cross_platform(user_url)

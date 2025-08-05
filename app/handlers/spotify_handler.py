@@ -56,16 +56,49 @@ class SpotifyHandler(MusicHandler):
             if resp.status_code == 401:
                 self._get_access_token()
                 headers['Authorization'] = f'Bearer {self.access_token}'
-                resp = requests.get(
-                    url=f"https://api.spotify.com/v1/tracks/{track_id}",
-                    headers=headers,
-                    proxies=self.proxies
-                )
+                resp = requests.get(url=f"https://api.spotify.com/v1/tracks/{track_id}", headers=headers, proxies=self.proxies)
 
             resp.raise_for_status()
             track_data = resp.json()
-            
             return self._parse_track_info(track_data)
+            
+        except Exception as e:
+            raise HTTPException(status_code=501, detail=f"Error getting spotify track: {e}")
+        
+    def get_album_info(self, track_url: str):
+        """
+        Получает информацию о треке из Spotify по ссылке
+        
+        Параметры:
+            url (str): Ссылка на трек в Spotify (например, 'https://open.spotify.com/track/4EC81w5nKG5tZlkHyKT2vO')
+        
+        Возвращает:
+            dict: Словарь с информацией о треке или None, если не удалось получить данные
+        """
+        try:
+            track_id = urlparse(track_url).path.split('/')[-1]
+        except Exception as e:
+            raise HTTPException(status_code=404, detail=f"Error parsing url: {e}")
+        
+
+        try:
+            headers = {'Authorization': f'Bearer {self.access_token}'}
+        
+            resp = requests.get(
+                url=f"https://api.spotify.com/v1/albums/{track_id}",
+                headers=headers,
+                proxies=self.proxies
+            )
+
+            # If unauthorized, refresh token and try again
+            if resp.status_code == 401:
+                self._get_access_token()
+                headers['Authorization'] = f'Bearer {self.access_token}'
+                resp = requests.get(url=f"https://api.spotify.com/v1/tracks/{track_id}", headers=headers, proxies=self.proxies)
+
+            resp.raise_for_status()
+            track_data = resp.json()
+            return self._parse_album_info(track_data)
             
         except Exception as e:
             raise HTTPException(status_code=501, detail=f"Error getting spotify track: {e}")
@@ -93,6 +126,7 @@ class SpotifyHandler(MusicHandler):
             query_parts.append(f"album:{quote(album)}")
         
         query = "%20".join(query_parts)
+
         
         try:
             headers = {'Authorization': f'Bearer {self.access_token}'}
@@ -103,11 +137,51 @@ class SpotifyHandler(MusicHandler):
             raise HTTPException(status_code=502, detail=f"Error searching spotify track: {e}")
         
         try:
-            return self._parse_search_results(data, artists, title, album)
+            return self._parse_search_track(data, artists, title, album)
+
+
         except Exception as e:
             raise HTTPException(status_code=503, detail=f"Error parsing spotify search result: {e}")
         
-    def _parse_search_results(self, data, artists, title, album, ):
+
+    def search_album(self, artists: str, album: str, album_type: str):
+        """
+        Делает поиск трека в Spotify названию и артисту
+        
+        Параметры:
+            title (str): Название трека
+            artists (str): Автор трека
+        
+        Возвращает:
+            str: URL трека или None, если не удалось найти
+        """
+        # Build the search query
+        query_parts = []
+        if artists:
+            query_parts.append(f"artist:{quote(artists[0].lower())}")
+            # query_parts.append(f"artist:{quote(', '.join(artists))}")
+        if album:
+            query_parts.append(f"album:{quote(album)}")
+        
+        query = "%20".join(query_parts)
+
+        
+        try:
+            headers = {'Authorization': f'Bearer {self.access_token}'}
+            resp = requests.get(url=f"https://api.spotify.com/v1/search?q={query}&type=album&limit=5", headers=headers, proxies=self.proxies)
+            resp.raise_for_status()
+            data = resp.json()    
+        except Exception as e:
+            raise HTTPException(status_code=502, detail=f"Error searching spotify track: {e}")
+        
+        try:
+            return self._parse_search_album(data, artists, album, album_type)
+
+        except Exception as e:
+            raise HTTPException(status_code=503, detail=f"Error parsing spotify search result: {e}")
+        
+        
+    def _parse_search_track(self, data, artists, title, album, ):
         # Реализация парсинга результатов поиска
         tracks = data.get('tracks', {}).get('items', [])
         if not tracks:
@@ -137,6 +211,36 @@ class SpotifyHandler(MusicHandler):
             "image": best_match['album']['images'][0]["url"]
             }
     
+    def _parse_search_album(self, data, artists, album, album_type):
+        # Реализация парсинга результатов поиска
+        albums = data.get('albums', {}).get('items', [])
+        if not albums:
+            return None
+                
+        # Find the best match by comparing artist and track name
+        def match_score(t):
+            score = 0
+
+
+            # Check if artist name matches (case insensitive)
+            score += self._match_artists(t['artists'], artists)
+
+            # If album was provided, check for album match
+            if album in t['name'].lower():
+                score += 1
+                if album_type == t["album_type"]:
+                    score += 1
+
+            return score
+                
+        # Sort tracks by match score (highest first)
+        best_match = max(albums, key=match_score)
+            
+        return {
+            "url": best_match['external_urls']['spotify'], 
+            "image": best_match['images'][0]["url"]
+            }
+    
     def _parse_track_info(self, track_data):
         return {
                 'title': track_data['name'],
@@ -145,9 +249,15 @@ class SpotifyHandler(MusicHandler):
                 'release_date': track_data['album']['release_date'],
                 'duration_ms': track_data['duration_ms'],
                 "image": track_data['album']['images'][0]["url"]
-                # 'popularity': track_data['popularity'],
-                # 'url': track_data['external_urls']['spotify'],
-                # 'uri': track_data['uri']
+            }
+
+    def _parse_album_info(self, data):
+        return {
+                'artists': [artist['name'] for artist in data['artists']],
+                'album': data['name'],
+                'type': data['type'],
+                'release_date': data['release_date'],
+                "image": data['images'][0]["url"]
             }
 
 

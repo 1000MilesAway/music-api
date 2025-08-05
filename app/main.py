@@ -101,8 +101,31 @@ def get_user_tg(user_id: int, crud: CRUD = Depends(get_crud)):
         raise HTTPException(status_code=404, detail="User not found")
     return db_user
 
+@app.post("/search/albums", tags=["Music"])
+def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annotated[str, Depends(oauth2_scheme)], 
+    if IS_PROD:
+        if data.user_id:
+            # user_id = data.user_id
+            user = crud.get_user(data.user_id)
+        elif data.tg_id:
+            # user_id = crud.get_user_tg(data.user_id).id
+            user = crud.get_user_tg(data.tg_id)
+        else:
+            raise HTTPException(status_code=403)
 
-@app.post("/tracks/find", tags=["Music"])
+        if user is None:
+            raise HTTPException(status_code=403)
+
+        if user.sub_id == 1 and user.api_uses == 0:
+            raise HTTPException(status_code=501, detail=f"User exceed search quota")
+
+
+    result = mph.search_track_on_platforms(data.url)
+    return result
+
+
+
+@app.post("/search/tracks", tags=["Music"])
 def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annotated[str, Depends(oauth2_scheme)], 
     if IS_PROD:
         if data.user_id:
@@ -127,5 +150,18 @@ def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
 
 # Запуск приложения
 if __name__ == "__main__":
+    user_url = "https://music.yandex.ru/album/385258/track/3581309"
+    user_url = "https://music.yandex.ru/album/37557752"
+    user_url = "https://open.spotify.com/album/79dL7FLiJFOO0EoehUHQBv"
+    # user_url = "https://open.spotify.com/track/62oaDoBveZxvZb94ziiMXi"
+    # user_url = "https://www.deezer.com/track/10240180"
+    # user_url = "https://music.youtube.com/watch?v=sy1dYFGkPUE"
+
+    # user_url = "https://music.yandex.ru/album/7019818/track/50688531"
+
+    fac = MultiPlatformHandler()
+    results = fac.search_album_on_platforms(user_url)
+    print(results)
+
     LOGGING_CONFIG["formatters"]["default"]["fmt"] = "%(asctime)s [%(name)s] %(levelprefix)s %(message)s"
     uvicorn.run(app, host="0.0.0.0", port=8000)

@@ -62,7 +62,7 @@ class AppleHandler(MusicHandler):
             }
 
 
-    def search_track(self, title: str, artists: str, album: str, types="songs"):
+    def search_track(self, title: str, artists: str, album: str):
         """
         Делает поиск трека в Spotify названию и артисту
         
@@ -86,7 +86,7 @@ class AppleHandler(MusicHandler):
         params = {
             "term": term,
             "limit": 5,
-            "types": types,
+            "types": "songs",
         }
         
         
@@ -98,12 +98,50 @@ class AppleHandler(MusicHandler):
             raise HTTPException(status_code=502, detail=f"Error searching Apple track: {e}")
     
         try:
-            return self._parse_search_results(data, artists, title, album)
+            return self._parse_search_tracks(data, artists, title, album)
         except Exception as e:
             raise HTTPException(status_code=503, detail=f"Error parsing Apple search result: {e}")
 
+    def search_album(self, artists: str, album: str, album_type: str):
+        """
+        Делает поиск трека в Spotify названию и артисту
+        
+        Параметры:
+            title (str): Название трека
+            artists (str): Автор трека
+        
+        Возвращает:
+            str: URL трека или None, если не удалось найти
+        """
+        # Build the search query
+        query_parts = []
 
-    def _parse_search_results(self, data, artists, title, album, ):
+        if artists:
+            query_parts.append(f"{artists[0]}")
+            # query_parts.append(f"artist:{quote(', '.join(artists))}")
+        if album:
+            query_parts.append(f"{album}")
+        term = " ".join(query_parts)
+        params = {
+            "term": term,
+            "limit": 5,
+            "types": "albums",
+        }
+        
+        
+        try:
+            headers = {"Authorization": f"Bearer {self.access_token}"}
+            response = requests.get(f"https://api.music.apple.com/v1/catalog/US/search", headers=headers, params=params, proxies=self.proxies)
+            data = response.json() 
+        except Exception as e:
+            raise HTTPException(status_code=502, detail=f"Error searching Apple track: {e}")
+    
+        try:
+            return self._parse_search_albums(data, artists, album, album_type)
+        except Exception as e:
+            raise HTTPException(status_code=503, detail=f"Error parsing Apple search result: {e}")
+
+    def _parse_search_tracks(self, data, artists, title, album, ):
         tracks = data["results"]["songs"].get("data", [])
         if not tracks:
             return None
@@ -132,6 +170,33 @@ class AppleHandler(MusicHandler):
             return score
 
         best_match = max(tracks, key=match_score)
+        
+        return {
+            "url": best_match['attributes']['url'], 
+            "image": self._get_image_url(best_match['attributes'])
+            }
+    
+    def _parse_search_albums(self, data, artists, album, album_type):
+        albums = data["results"]["albums"].get("data", [])
+        if not albums:
+            return None
+
+        def match_score(t):
+            t=t["attributes"]
+            score = 0
+
+            for artist in artists:
+                if re.sub(r'[\.]', '', artist.lower()) in re.sub(r'[\.]', '', t["artistName"].lower()): 
+                    score += 1
+        
+            if album in t["name"]:
+                score += 1
+                if t["trackCount"] == 1 and album_type == "single":
+                    score += 1
+
+            return score
+
+        best_match = max(albums, key=match_score)
         
         return {
             "url": best_match['attributes']['url'], 
