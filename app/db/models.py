@@ -74,6 +74,18 @@ class User(Base):
     role_ref = relationship("Role", back_populates="users", foreign_keys=[role_id])
     sub_ref = relationship("Sub", back_populates="users", foreign_keys=[sub_id])
 
+class SearchQueries(Base):
+    __tablename__ = 'search_log'
+
+    id = Column(Integer, primary_key=True, nullable=False)
+    user_id = Column(Integer, ForeignKey('users.id', ondelete="ON DELETE CASCADE"), nullable=False)
+
+    search_time = Column(DateTime, default=datetime.now, onupdate=datetime.now)
+    url = Column(String(100))
+    media_type = Column(String(20))
+    links_found = Column(String(255))
+
+    users = relationship("User")
 
 if __name__ == "__main__":
     engine = create_engine("sqlite:///myfile.db")

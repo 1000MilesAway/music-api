@@ -1,6 +1,6 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload
-from db.models import  User, Role, Sub, Plan, Payment
+from db.models import  User, Role, Sub, Plan, Payment, SearchQueries
 from db.database import get_db
 
 # Инициализация базы данных
@@ -184,8 +184,18 @@ class CRUD:
             print(f"Error deleting sub: {str(e)}")
             return False
 
+    # ---------------------- Log Methods ---------------------------
 
-
+    def create_log(self, user_id, links_found, url, media_type):
+        try:
+            new_log = SearchQueries(user_id=user_id, links_found=links_found, url=url, media_type=media_type)
+            self.session.add(new_log)
+            self.session.commit()
+            return new_log
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error logging to db: {str(e)}")
+            return None
     # ---------------------- Advanced Methods ----------------------
     def is_search_available(self, user_id: int):
         try:
