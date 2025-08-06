@@ -6,6 +6,7 @@ from typing import List, Optional, Annotated
 from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 import os
+import re
 
 import uvicorn
 from uvicorn.config import LOGGING_CONFIG
@@ -143,25 +144,32 @@ def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
         if user.sub_id == 1 and user.api_uses == 0:
             raise HTTPException(status_code=501, detail=f"User exceed search quota")
 
-
-    result = mph.search_track_on_platforms(data.url)
+    user_url = data.url
+    if bool(re.search(r'track|\?i=|watch\?v==', user_url)):
+        result = mph.search_track_on_platforms(user_url)
+    elif bool(re.search(r'album', user_url)):
+        result = mph.search_album_on_platforms(user_url)
+    else:
+        result = {}
+        
     return result
 
 
 # Запуск приложения
 if __name__ == "__main__":
-    user_url = "https://music.yandex.ru/album/385258/track/3581309"
-    user_url = "https://music.yandex.ru/album/37557752"
-    user_url = "https://open.spotify.com/album/79dL7FLiJFOO0EoehUHQBv"
-    # user_url = "https://open.spotify.com/track/62oaDoBveZxvZb94ziiMXi"
-    # user_url = "https://www.deezer.com/track/10240180"
-    # user_url = "https://music.youtube.com/watch?v=sy1dYFGkPUE"
+    # user_url = "https://music.yandex.ru/album/385258/track/3581309"
+    # user_url = "https://music.yandex.ru/album/37557752"
+    # user_url = "https://open.spotify.com/album/79dL7FLiJFOO0EoehUHQBv"
+    # # user_url = "https://open.spotify.com/track/62oaDoBveZxvZb94ziiMXi" 
+    # # user_url = "https://www.deezer.com/track/10240180"
+    # # user_url = "https://music.youtube.com/watch?v=sy1dYFGkPUE"
 
-    # user_url = "https://music.yandex.ru/album/7019818/track/50688531"
+    # # user_url = "https://music.yandex.ru/album/7019818/track/50688531"
 
-    fac = MultiPlatformHandler()
-    results = fac.search_album_on_platforms(user_url)
-    print(results)
+    # sas = bool(re.search(r'album', user_url))
+    # fac = MultiPlatformHandler()
+    # results = fac.search_album_on_platforms(user_url)
+    # print(results)
 
     LOGGING_CONFIG["formatters"]["default"]["fmt"] = "%(asctime)s [%(name)s] %(levelprefix)s %(message)s"
     uvicorn.run(app, host="0.0.0.0", port=8000)
