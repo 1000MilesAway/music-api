@@ -31,7 +31,7 @@ services:
   bot:
     env_file:
       - .env
-    build: ./music-tg-bot
+    build: ./linkulus-bot
     restart: always
 
 networks:
