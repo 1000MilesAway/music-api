@@ -124,7 +124,7 @@ def find_albums(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
     user_url = data.url
     result = mph.search_album_on_platforms(user_url)
     
-    links_found = {platform: info.get('url', None) for platform, info in result["services_data"].items()}
+    links_found = {platform: info['url'] if info else None for platform, info in result["services_data"].items()}
     crud.create_log(user.id, links_found, user_url, "album", )
         
     return result
@@ -151,10 +151,7 @@ def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
     user_url = data.url
     result = mph.search_track_on_platforms(user_url)
 
-    if len(result["services_data"].items()) == 0:
-        links_found = None
-    else:
-        links_found = {platform: info.get('url', None) for platform, info in result["services_data"].items()}
+    links_found = {platform: info['url'] if info else None for platform, info in result["services_data"].items()}
     crud.create_log(user.id, links_found, user_url, "track", )
         
     return result
