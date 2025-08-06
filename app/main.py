@@ -102,8 +102,9 @@ def get_user_tg(user_id: int, crud: CRUD = Depends(get_crud)):
         raise HTTPException(status_code=404, detail="User not found")
     return db_user
 
+
 @app.post("/search/albums", tags=["Music"])
-def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annotated[str, Depends(oauth2_scheme)], 
+def find_albums(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annotated[str, Depends(oauth2_scheme)], 
     if IS_PROD:
         if data.user_id:
             # user_id = data.user_id
@@ -120,10 +121,10 @@ def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
         if user.sub_id == 1 and user.api_uses == 0:
             raise HTTPException(status_code=501, detail=f"User exceed search quota")
 
-
-    result = mph.search_track_on_platforms(data.url)
+    user_url = data.url
+    result = mph.search_album_on_platforms(user_url)
+        
     return result
-
 
 
 @app.post("/search/tracks", tags=["Music"])
@@ -145,12 +146,7 @@ def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
             raise HTTPException(status_code=501, detail=f"User exceed search quota")
 
     user_url = data.url
-    if bool(re.search(r'track|\?i=|watch\?v==', user_url)):
-        result = mph.search_track_on_platforms(user_url)
-    elif bool(re.search(r'album', user_url)):
-        result = mph.search_album_on_platforms(user_url)
-    else:
-        result = {}
+    result = mph.search_track_on_platforms(user_url)
         
     return result
 

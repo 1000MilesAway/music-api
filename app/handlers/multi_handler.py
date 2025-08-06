@@ -64,7 +64,7 @@ class MultiPlatformHandler:
         if handler is None:
             raise Exception()
 
-        track_data = handler.get_album_info(url)
+        track_data = handler.get_track_info(url)
 
         
         
