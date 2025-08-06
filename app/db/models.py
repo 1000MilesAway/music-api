@@ -78,7 +78,7 @@ class SearchQueries(Base):
     __tablename__ = 'search_log'
 
     id = Column(Integer, primary_key=True, nullable=False)
-    user_id = Column(Integer, ForeignKey('users.id', ondelete="ON DELETE CASCADE"), nullable=False)
+    user_id = Column(Integer, ForeignKey('users.id', ondelete="CASCADE"), nullable=False)
 
     search_time = Column(DateTime, default=datetime.now, onupdate=datetime.now)
     url = Column(String(100))
