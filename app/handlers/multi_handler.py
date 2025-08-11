@@ -4,6 +4,7 @@ from handlers.deezer_handler import DeezerHandler
 from handlers.youtube_handler import YouTubeHandler
 from handlers.yandex_handler import YandexHandler
 from handlers.apple_handler import AppleHandler
+from handlers.tidal_handler import TidalHandler
 from urllib.parse import urlparse
 import os
 
@@ -40,6 +41,7 @@ class MultiPlatformHandler:
             "yandex": YandexHandler(),
             "deezer": DeezerHandler(proxies),
             "spotify": SpotifyHandler(SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, proxies),
+            # "tidal": TidalHandler(proxies)
         }
     
     def search_track_on_platforms(self, url: str):
