@@ -162,7 +162,8 @@ def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
         
     return result
 
-
+app.include_router(user_router)
+app.include_router(tg_user_router)
 # Запуск приложения
 if __name__ == "__main__":
     # user_url = "https://music.yandex.ru/album/385258/track/3581309"
