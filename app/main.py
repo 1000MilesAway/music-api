@@ -18,19 +18,11 @@ from handlers.multi_handler import MultiPlatformHandler
 
 IS_PROD = os.getenv("IS_PROD", False)
 
-if IS_PROD:
-    from db.database import get_db
-    from db.crud import CRUD
-    # Dependency для получения экземпляра CRUD
-    def get_crud(db: Session = Depends(get_db)):
-        return CRUD(db)
-
-else:
-    # CRUD mock
-    class CRUD:
-        pass
-    def get_crud():
-        return CRUD()
+from db.database import get_db
+from db.crud import CRUD
+# Dependency для получения экземпляра CRUD
+def get_crud(db: Session = Depends(get_db)):
+    return CRUD(db)
 
 
 app = FastAPI(
@@ -81,6 +73,8 @@ class UserUpdate(BaseModel):
     node_id: Optional[int] = None
     sub_expire: Optional[datetime] = None
     vless_key: Optional[str] = None
+    api_uses: Optional[int] = None
+    enabled_services: Optional[str] = None
 
 class FindTrack(BaseModel):
     user_id: Optional[int] = None
@@ -98,7 +92,7 @@ async def health_check():
 # ---------------------- Tg user Endpoints ----------------------
 @tg_user_router.post("/", response_model=UserBase, tags=["Users"])
 def create_user_tg(user: UserTgCreate, crud: CRUD = Depends(get_crud)):
-    db_user = crud.create_user(user.dict())
+    db_user = crud.create_user(user.model_dump())
     if not db_user:
         raise HTTPException(status_code=400, detail="User creation failed")
     return db_user
@@ -146,7 +140,7 @@ def find_albums(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
 
 @app.post("/search/tracks", tags=["Music"])
 def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annotated[str, Depends(oauth2_scheme)], 
-    if IS_PROD:
+    if 1:
         if data.user_id:
             # user_id = data.user_id
             user = crud.get_user(data.user_id)
