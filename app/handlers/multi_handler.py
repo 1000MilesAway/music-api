@@ -44,7 +44,7 @@ class MultiPlatformHandler:
             # "tidal": TidalHandler(proxies)
         }
     
-    def search_track_on_platforms(self, url: str):
+    def search_track_on_platforms(self, url: str, filter_srvc):
         """
         Делает поиск по платформам из полученных из ссылки данных
         
@@ -68,7 +68,7 @@ class MultiPlatformHandler:
 
         track_data = handler.get_track_info(url)
 
-        
+        print(filter_srvc)
         
         for k, v in self.handlers.items():
             if handler == v:
