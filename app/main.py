@@ -161,16 +161,15 @@ def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
 if __name__ == "__main__":
     # user_url = "https://music.yandex.ru/album/385258/track/3581309"
     # user_url = "https://music.yandex.ru/album/37557752"
-    # user_url = "https://open.spotify.com/album/79dL7FLiJFOO0EoehUHQBv"
-    # # user_url = "https://open.spotify.com/track/62oaDoBveZxvZb94ziiMXi" 
+    # # user_url = "https://open.spotify.com/album/79dL7FLiJFOO0EoehUHQBv"
+    # user_url = "https://open.spotify.com/track/62oaDoBveZxvZb94ziiMXi" 
     # # user_url = "https://www.deezer.com/track/10240180"
     # # user_url = "https://music.youtube.com/watch?v=sy1dYFGkPUE"
 
     # # user_url = "https://music.yandex.ru/album/7019818/track/50688531"
 
-    # sas = bool(re.search(r'album', user_url))
     # fac = MultiPlatformHandler()
-    # results = fac.search_album_on_platforms(user_url)
+    # results = fac.search_track_on_platforms(user_url)
     # print(results)
 
     LOGGING_CONFIG["formatters"]["default"]["fmt"] = "%(asctime)s [%(name)s] %(levelprefix)s %(message)s"

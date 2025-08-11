@@ -68,6 +68,7 @@ class User(Base):
 
     lang = Column(String(20))
     api_uses = Column(Integer, default=50)
+    enabled_services = Column(String((255)), default={"apple": True, "youtube": True, "yandex": True, "deezer": True, "spotify": True})
 
     # Связи
     payments = relationship("Payment")
