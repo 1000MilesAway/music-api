@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 import os
 import re
 import json
+from fastapi import APIRouter
+
 
 import uvicorn
 from uvicorn.config import LOGGING_CONFIG
@@ -83,26 +85,28 @@ class FindTrack(BaseModel):
     tg_id: Optional[int] = None
     url: str
 
+user_router = APIRouter(prefix="/users", tags=["Users"])
+tg_user_router = APIRouter(prefix="/tg/users", tags=["Users"])
+
 # Health check endpoint
 @app.get("/health")
 async def health_check():
     return {"status": "ok", "message": "API is running"}
 
-# ---------------------- User Endpoints ----------------------
-@app.post("/users/tg/", response_model=UserBase, tags=["Users"])
-def create_user(user: UserTgCreate, crud: CRUD = Depends(get_crud)):
+# ---------------------- Tg user Endpoints ----------------------
+@tg_user_router.post("/", response_model=UserBase, tags=["Users"])
+def create_user_tg(user: UserTgCreate, crud: CRUD = Depends(get_crud)):
     db_user = crud.create_user(user.dict())
     if not db_user:
         raise HTTPException(status_code=400, detail="User creation failed")
     return db_user
 
-@app.get("/users/tg/{user_id}", response_model=UserBase, tags=["Users"])
+@tg_user_router.get("/{user_id}", response_model=UserBase, tags=["Users"])
 def get_user_tg(user_id: int, crud: CRUD = Depends(get_crud)):
-    db_user = crud.get_user(user_id)
+    db_user = crud.get_user_tg(user_id)
     if db_user is None:
         raise HTTPException(status_code=404, detail="User not found")
     return db_user
-
 
 @app.post("/search/albums", tags=["Music"])
 def find_albums(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annotated[str, Depends(oauth2_scheme)], 
