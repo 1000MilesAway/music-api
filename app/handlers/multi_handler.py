@@ -68,12 +68,10 @@ class MultiPlatformHandler:
 
         track_data = handler.get_track_info(url)
 
-        print(filter_srvc)
-        
         for k, v in self.handlers.items():
             if handler == v:
                 continue
-            if not filter[k]:
+            if not filter_srvc[k]:
                 continue
             try:
                 result = v.search_track(track_data["title"], track_data["artists"], track_data["album"])
