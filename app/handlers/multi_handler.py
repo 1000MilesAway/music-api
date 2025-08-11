@@ -73,6 +73,8 @@ class MultiPlatformHandler:
         for k, v in self.handlers.items():
             if handler == v:
                 continue
+            if not filter[k]:
+                continue
             try:
                 result = v.search_track(track_data["title"], track_data["artists"], track_data["album"])
                 if result is None:
