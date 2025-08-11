@@ -68,6 +68,9 @@ class MultiPlatformHandler:
 
         track_data = handler.get_track_info(url)
 
+        print(filter_srvc)
+        print(type(filter_srvc))
+        
         for k, v in self.handlers.items():
             if handler == v:
                 continue
