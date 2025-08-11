@@ -65,6 +65,8 @@ class UserBase(BaseModel):
     sub_id: Optional[int] = None
     ref_id: Optional[int] = None
     sub_expire: Optional[datetime] = None
+    api_uses: Optional[int] = None
+    enabled_services: Optional[str] = None
 
 
 class UserTgCreate(BaseModel):
