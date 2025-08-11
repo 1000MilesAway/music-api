@@ -73,14 +73,14 @@ class UserTgCreate(BaseModel):
     tg_id: int
     username: Optional[str] = None
 
-# class UserUpdate(BaseModel):
-#     username: Optional[str] = None
-#     role_id: Optional[int] = None
-#     sub_id: Optional[int] = None
-#     ref_id: Optional[int] = None
-#     node_id: Optional[int] = None
-#     sub_expire: Optional[datetime] = None
-#     vless_key: Optional[str] = None
+class UserUpdate(BaseModel):
+    username: Optional[str] = None
+    role_id: Optional[int] = None
+    sub_id: Optional[int] = None
+    ref_id: Optional[int] = None
+    node_id: Optional[int] = None
+    sub_expire: Optional[datetime] = None
+    vless_key: Optional[str] = None
 
 class FindTrack(BaseModel):
     user_id: Optional[int] = None
@@ -106,6 +106,13 @@ def create_user_tg(user: UserTgCreate, crud: CRUD = Depends(get_crud)):
 @tg_user_router.get("/{user_id}", response_model=UserBase, tags=["Users"])
 def get_user_tg(user_id: int, crud: CRUD = Depends(get_crud)):
     db_user = crud.get_user_tg(user_id)
+    if db_user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    return db_user
+
+@tg_user_router.put("/{user_id}", response_model=UserBase, tags=["Users"])
+def create_user_tg(user_id: int, user: UserUpdate, crud: CRUD = Depends(get_crud)):
+    db_user = crud.update_user_tg(user_id, user.dict(exclude_unset=True))
     if db_user is None:
         raise HTTPException(status_code=404, detail="User not found")
     return db_user

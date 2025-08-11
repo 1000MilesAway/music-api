@@ -40,6 +40,20 @@ class CRUD:
             print(f"Error updating node: {str(e)}")
             return None
         
+    def update_user_tg(self, user_id: int, update_data: dict):
+        try:
+            user = self.get_user_tg(user_id)
+            if user:
+                for key, value in update_data.items():
+                    setattr(user, key, value)
+                self.session.commit()
+                return user
+            return None
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error updating user: {str(e)}")
+            return None
+        
     def get_all_users(self):
         try:
             return self.session.query(User).all()
