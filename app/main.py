@@ -5,6 +5,7 @@ from pydantic import BaseModel
 from typing import List, Optional, Annotated
 from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
+from utils.kassa import create_payment_url
 import os
 import re
 import json
@@ -81,8 +82,13 @@ class FindTrack(BaseModel):
     tg_id: Optional[int] = None
     url: str
 
+class Payments(BaseModel):
+    user_id: int
+    plan_id: int
+
 user_router = APIRouter(prefix="/users", tags=["Users"])
 tg_user_router = APIRouter(prefix="/tg/users", tags=["Users"])
+payment_router = APIRouter(prefix="/payment", tags=["Payment"])
 
 # Health check endpoint
 @app.get("/health")
@@ -111,9 +117,14 @@ def create_user_tg(user_id: int, user: UserUpdate, crud: CRUD = Depends(get_crud
         raise HTTPException(status_code=404, detail="User not found")
     return db_user
 
+@app.get("/plans", tags=["Plans"])
+def get_all_plans(crud: CRUD = Depends(get_crud)):
+
+    return crud.get_all_plans()
+
 @app.post("/search/albums", tags=["Music"])
 def find_albums(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annotated[str, Depends(oauth2_scheme)], 
-    if IS_PROD:
+    if 1:
         if data.user_id:
             # user_id = data.user_id
             user = crud.get_user(data.user_id)
@@ -165,8 +176,25 @@ def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
         
     return result
 
+@app.get("/info/daily", tags=["Search"])
+def get_log(crud: CRUD = Depends(get_crud)):
+    return crud.daily_log()
+
+@payment_router.post("/", tags=["Payments"])
+def create_payment(payment: Payments, crud: CRUD = Depends(get_crud)):
+    plan = crud.get_plan_by_id(payment.plan_id)
+    
+    url = create_payment_url(payment.user_id, plan, crud)
+    return url
+
+@payment_router.delete("/{payment_id}", tags=["Payments"])
+def delete_payment(payment_id: int, crud: CRUD = Depends(get_crud)):
+    return delete_payment(payment_id)
+    
+
 app.include_router(user_router)
 app.include_router(tg_user_router)
+app.include_router(payment_router)
 # Запуск приложения
 if __name__ == "__main__":
     # user_url = "https://music.yandex.ru/album/385258/track/3581309"

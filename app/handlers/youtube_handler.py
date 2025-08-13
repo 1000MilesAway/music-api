@@ -18,7 +18,6 @@ class YouTubeHandler(MusicHandler):
         self.client_secret = client_secret
         self.proxies = proxies
         self.client = self._get_client()
-        print(self.client)
 
     def _get_client(self):
         return YTMusic(oauth, oauth_credentials=OAuthCredentials(client_id=self.client_id, client_secret=self.client_secret), proxies=self.proxies)

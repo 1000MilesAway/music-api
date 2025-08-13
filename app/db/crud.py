@@ -1,8 +1,9 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload
+from sqlalchemy import func
 from db.models import  User, Role, Sub, Plan, Payment, SearchQueries
 from db.database import get_db
-
+from datetime import datetime, timedelta
 # Инициализация базы данных
 # engine = create_engine('sqlite:///myfile.db', echo=True)
 # SessionLocal = scoped_session(sessionmaker(bind=engine))
@@ -209,6 +210,16 @@ class CRUD:
         except SQLAlchemyError as e:
             self.session.rollback()
             print(f"Error logging to db: {str(e)}")
+            return None
+        
+    def daily_log(self):
+        try:
+            day_ago = datetime.now() - timedelta(days=1)
+            new_log = self.session.query(SearchQueries).filter(SearchQueries.search_time >= day_ago).all()
+            return new_log
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            print(f"Error getting loggs: {str(e)}")
             return None
     # ---------------------- Advanced Methods ----------------------
     def is_search_available(self, user_id: int):
