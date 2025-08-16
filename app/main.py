@@ -10,7 +10,8 @@ import os
 import re
 import json
 from fastapi import APIRouter
-
+import utils.log_settings
+import logging
 
 import uvicorn
 from uvicorn.config import LOGGING_CONFIG
@@ -24,6 +25,16 @@ from db.crud import CRUD
 # Dependency для получения экземпляра CRUD
 def get_crud(db: Session = Depends(get_db)):
     return CRUD(db)
+
+
+logger = logging.getLogger(__name__)
+
+# logger.debug("This is a debug message.")
+# logger.info("This is an info message.")
+# logger.warning("This is a warning message.")
+# logger.error("This is an error message.")
+# logger.critical("This is a critical message.")   
+
 
 
 app = FastAPI(
@@ -212,5 +223,4 @@ if __name__ == "__main__":
     # results = fac.search_track_on_platforms(user_url)
     # print(results)
 
-    LOGGING_CONFIG["formatters"]["default"]["fmt"] = "%(asctime)s [%(name)s] %(levelprefix)s %(message)s"
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=8000, log_config=None)

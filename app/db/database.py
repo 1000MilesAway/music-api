@@ -3,6 +3,9 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker, scoped_session
 from dotenv import load_dotenv
 from db.models import Base, User, Role, Sub, Plan
+import logging
+
+logger = logging.getLogger(__name__)
 
 load_dotenv()
 
@@ -24,9 +27,9 @@ def init_db():
         result = conn.execute(text(f"SHOW DATABASES LIKE '{DB_NAME}'"))
         if not result.fetchone():
             conn.execute(text(f"CREATE DATABASE {DB_NAME}"))
-            print(f"Database {DB_NAME} created successfully")
+            logger.info(f"Database {DB_NAME} created successfully")
         else:
-            print(f"Database {DB_NAME} already exists")
+            logger.warning(f"Database {DB_NAME} already exists")
 
     # Подключаемся к конкретной базе данных
     DATABASE_URI = f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}/{DB_NAME}"
@@ -75,7 +78,7 @@ def init_db():
         db.commit()
     except Exception as e:
         db.rollback()
-        print(f"Error initializing database: {str(e)}")
+        logger.error(f"Error initializing database: {str(e)}")
         raise
     finally:
         db.close()

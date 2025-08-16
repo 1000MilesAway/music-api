@@ -4,6 +4,11 @@ from sqlalchemy import func
 from db.models import  User, Role, Sub, Plan, Payment, SearchQueries
 from db.database import get_db
 from datetime import datetime, timedelta
+
+import logging
+
+logger = logging.getLogger(__name__)
+
 # Инициализация базы данных
 # engine = create_engine('sqlite:///myfile.db', echo=True)
 # SessionLocal = scoped_session(sessionmaker(bind=engine))
@@ -22,7 +27,7 @@ class CRUD:
             return new_user
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error creating user: {str(e)}")
+            logger.error(f"Error creating user: {str(e)}")
             return None
 
     def get_user(self, user_id: int):
@@ -30,7 +35,7 @@ class CRUD:
             return self.session.query(User).filter(User.id == user_id).first()
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error updating node: {str(e)}")
+            logger.error(f"Error updating node: {str(e)}")
             return None
         
     def get_user_tg(self, user_id: int):
@@ -38,7 +43,7 @@ class CRUD:
             return self.session.query(User).filter(User.tg_id == user_id).first()
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error updating node: {str(e)}")
+            logger.error(f"Error updating node: {str(e)}")
             return None
         
     def update_user_tg(self, user_id: int, update_data: dict):
@@ -52,7 +57,7 @@ class CRUD:
             return None
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error updating user: {str(e)}")
+            logger.error(f"Error updating user: {str(e)}")
             return None
         
     def get_all_users(self):
@@ -60,7 +65,7 @@ class CRUD:
             return self.session.query(User).all()
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error updating node: {str(e)}")
+            logger.error(f"Error updating node: {str(e)}")
             return None
         
     def update_user(self, user_id: int, update_data: dict):
@@ -74,7 +79,7 @@ class CRUD:
             return None
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error updating user: {str(e)}")
+            logger.error(f"Error updating user: {str(e)}")
             return None
 
     def delete_user(self, user_id: int):
@@ -87,7 +92,7 @@ class CRUD:
             return False
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error deleting user: {str(e)}")
+            logger.error(f"Error deleting user: {str(e)}")
             return False
 
     # ---------------------- Role CRUD ----------------------
@@ -99,7 +104,7 @@ class CRUD:
             return new_role
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error creating role: {str(e)}")
+            logger.error(f"Error creating role: {str(e)}")
             return None
 
     def get_role(self, role_id: int):
@@ -107,7 +112,7 @@ class CRUD:
             return self.session.query(Role).filter(Role.id == role_id).first()
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error updating node: {str(e)}")
+            logger.error(f"Error updating node: {str(e)}")
             return None
         
     def get_role_by_name(self, name: str):
@@ -115,7 +120,7 @@ class CRUD:
             return self.session.query(Role).filter(Role.name == name).first()
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error updating node: {str(e)}")
+            logger.error(f"Error updating node: {str(e)}")
             return None
         
     def get_all_roles(self):
@@ -123,7 +128,7 @@ class CRUD:
             return self.session.query(Role).all()
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error updating node: {str(e)}")
+            logger.error(f"Error updating node: {str(e)}")
             return None
         
     def update_role(self, role_id: int, new_name: str):
@@ -136,7 +141,7 @@ class CRUD:
             return None
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error updating role: {str(e)}")
+            logger.error(f"Error updating role: {str(e)}")
             return None
 
     def delete_role(self, role_id: int):
@@ -149,7 +154,7 @@ class CRUD:
             return False
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error deleting role: {str(e)}")
+            logger.error(f"Error deleting role: {str(e)}")
             return False
 
     # ---------------------- Sub CRUD ----------------------
@@ -161,7 +166,7 @@ class CRUD:
             return new_sub
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error creating sub: {str(e)}")
+            logger.error(f"Error creating sub: {str(e)}")
             return None
 
     def get_sub(self, sub_id: int):
@@ -183,7 +188,7 @@ class CRUD:
             return None
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error updating sub: {str(e)}")
+            logger.error(f"Error updating sub: {str(e)}")
             return None
 
     def delete_sub(self, sub_id: int):
@@ -196,7 +201,7 @@ class CRUD:
             return False
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error deleting sub: {str(e)}")
+            logger.error(f"Error deleting sub: {str(e)}")
             return False
 
     # ---------------------- Log Methods ---------------------------
@@ -209,7 +214,7 @@ class CRUD:
             return new_log
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error logging to db: {str(e)}")
+            logger.error(f"Error logging to db: {str(e)}")
             return None
         
     def daily_log(self):
@@ -219,7 +224,7 @@ class CRUD:
             return new_log
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error getting loggs: {str(e)}")
+            logger.error(f"Error getting loggs: {str(e)}")
             return None
     # ---------------------- Advanced Methods ----------------------
     def is_search_available(self, user_id: int):
@@ -232,7 +237,7 @@ class CRUD:
             return False
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error: {str(e)}")
+            logger.error(f"Error: {str(e)}")
             return False
      
     def change_user_role(self, user_id: int, role_id: int):
@@ -252,7 +257,7 @@ class CRUD:
             return self.session.query(Plan).filter(Plan.total_price > 0).all()
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error updating node: {str(e)}")
+            logger.error(f"Error updating node: {str(e)}")
             return None
 
     def get_plan_by_id(self, plan_id: int):
@@ -260,7 +265,7 @@ class CRUD:
             return self.session.query(Plan).filter(Plan.id == plan_id).first()
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error getting plan: {str(e)}")
+            logger.error(f"Error getting plan: {str(e)}")
             return False
         
     def create_payment(self, data: dict):
@@ -271,7 +276,7 @@ class CRUD:
             return new_payment
         except SQLAlchemyError as e:
             self.session.rollback()
-            print(f"Error creating payment: {str(e)}")
+            logger.error(f"Error creating payment: {str(e)}")
             return None
 
     def close(self):

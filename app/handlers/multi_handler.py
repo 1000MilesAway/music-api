@@ -30,6 +30,8 @@ SPOTIFY_CLIENT_SECRET = "***REMOVED***"
 
 YT_CLIENT_ID = "***REMOVED***"
 YT_CLIENT_SECRET = "***REMOVED***"
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -80,9 +82,11 @@ class MultiPlatformHandler:
                 result = v.search_track(track_data["title"], track_data["artists"], track_data["album"])
                 if result is None:
                     result = v.search_track(track_data["title"], track_data["artists"], None)
+                    if result is None:
+                        logger.warning(f"not found track {url} on service {k.capitalize()}")
                 result_responses[k] = result
             except Exception as e:
-                logger.error(f"Error searching {url} on service {k}: {str(e)}")
+                logger.error(f"searching track {url} on service {k.capitalize()}: {str(e)}")
                 result_responses[k] = None
         
         
@@ -127,9 +131,11 @@ class MultiPlatformHandler:
                 continue
             try:
                 result = v.search_album(track_data["artists"], track_data["album"], track_data["type"])
+                if result is None:
+                    logger.warning(f"not found album {url} on {k.capitalize()}")
                 result_responses[k] = result
             except Exception as e:
-                logger.error(f"Error searching {url} on service {k}: {str(e)}")
+                logger.error(f"searching album {url} on {k.capitalize()}: {str(e)}")
                 result_responses[k] = None
         
 
