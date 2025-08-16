@@ -82,7 +82,9 @@ class MultiPlatformHandler:
                     result = v.search_track(track_data["title"], track_data["artists"], None)
                 result_responses[k] = result
             except Exception as e:
+                logger.error(f"Error searching {url} on service {k}: {str(e)}")
                 result_responses[k] = None
+        
         
         text = f"{track_data['title']} | {track_data['artists']}"
 
