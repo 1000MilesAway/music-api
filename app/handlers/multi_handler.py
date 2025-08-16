@@ -8,6 +8,7 @@ from handlers.tidal_handler import TidalHandler
 from urllib.parse import urlparse
 import os
 
+import logging
 
 from fastapi import HTTPException
 
@@ -29,6 +30,8 @@ SPOTIFY_CLIENT_SECRET = "***REMOVED***"
 
 YT_CLIENT_ID = "***REMOVED***"
 YT_CLIENT_SECRET = "***REMOVED***"
+logger = logging.getLogger(__name__)
+
 
 class MultiPlatformHandler:
     """
@@ -102,11 +105,13 @@ class MultiPlatformHandler:
         result_responses = {}
 
         handler = None
+        handler_name = ""
         for k, v in self.handlers.items():
             if handler in ["youtube", "deezer"]:
                 continue
             if k in domain:
                 handler = self.handlers[k]
+                handler_name = domain
                 break
         
         if handler is None:
@@ -125,6 +130,7 @@ class MultiPlatformHandler:
                 result = v.search_album(track_data["artists"], track_data["album"], track_data["type"])
                 result_responses[k] = result
             except Exception as e:
+                logger.error(f"Error searching {url} on service {k}: {str(e)}")
                 result_responses[k] = None
         
 

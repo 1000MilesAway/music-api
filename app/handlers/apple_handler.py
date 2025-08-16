@@ -2,9 +2,11 @@ import requests
 from urllib.parse import quote, urlparse
 import re
 from fastapi import HTTPException
+import logging
 
 from handlers.abs import MusicHandler
 
+logger = logging.getLogger(__name__)
 
 class AppleHandler(MusicHandler):
     def __init__(self, token, proxies=None):
@@ -46,6 +48,40 @@ class AppleHandler(MusicHandler):
         except Exception as e:
             raise HTTPException(status_code=501, detail=f"Error getting Apple track: {e}")
         
+    def get_album_info(self, track_url: str):
+        """
+        Получает информацию о треке из Spotify по ссылке
+        
+        Параметры:
+            url (str): Ссылка на трек в Spotify (например, 'https://open.spotify.com/track/4EC81w5nKG5tZlkHyKT2vO')
+        
+        Возвращает:
+            dict: Словарь с информацией о треке или None, если не удалось получить данные
+        """
+        try:
+            format = urlparse(track_url).path.split('/')[2]
+            if format == "album":
+                track_id = urlparse(track_url).path.split('/')[-1]
+                # track_id = "/".join(track_id)
+            elif format == "song":
+                track_id = urlparse(track_url).path.split('/')[-1]
+            else:
+                raise HTTPException(status_code=404, detail=f"Error parsing url: {e}")
+
+        except Exception as e:
+            raise HTTPException(status_code=404, detail=f"Error parsing url: {e}")
+        
+
+        try:
+            headers = {"Authorization": f"Bearer {self.access_token}"}
+            resp = requests.get(f"https://api.music.apple.com/v1/catalog/US/albums/{track_id}", headers=headers, proxies=self.proxies)
+            resp.raise_for_status()
+            track_data = resp.json()
+            
+            return self._parse_album_info(track_data)
+            
+        except Exception as e:
+            raise HTTPException(status_code=501, detail=f"Error getting Apple track: {e}")
 
     def _parse_track_info(self, track_data):
         track_data = track_data["data"][0]["attributes"]
@@ -59,6 +95,15 @@ class AppleHandler(MusicHandler):
                 # 'popularity': track_data['popularity'],
                 # 'url': track_data['external_urls']['spotify'],
                 # 'uri': track_data['uri']
+            }
+    def _parse_album_info(self, data):
+        data = data["data"][0]
+        return {
+                'artists': [data["attributes"]["artistName"]],
+                'album': data["attributes"]['name'],
+                'type': data['type'],
+                'release_date':data["attributes"]['releaseDate'],
+                "image":  self._get_image_url(data["attributes"])
             }
 
 

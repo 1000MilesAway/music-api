@@ -5,7 +5,7 @@ import os
 # Ваши данные из TIDAL Developer Dashboard
 CLIENT_ID="***REMOVED***"
 CLIENT_SECRET="***REMOVED***"
-TOKEN='***REMOVED***'
+# TOKEN='***REMOVED***'
 
 proxy = "http://127.0.0.1:2080"
 
@@ -15,14 +15,43 @@ os.environ['https_proxy'] = proxy
 os.environ['HTTPS_PROXY'] = proxy
 
 
+headers = {
+    "Content-Type": "application/json"
+}
+data = {
+    "grant_type": "client_credentials",
+    "client_id": CLIENT_ID,
+    "client_secret": CLIENT_SECRET,
+    "scope": "music:access"
+}
+
+url = "https://api.amazon.com/auth/O2/token"
 
 
-url = "https://music-api.amazon.com/search/?keywords=hello"
-
-response = requests.get(url,)
+response = requests.post(url,headers=headers, json=data)
 
 if response.status_code == 200:
-    access_token = response.json()
+    resp_data = response.json()
+    access_token = resp_data["access_token"]
     print("Access Token:", access_token)
 else:
     print("Ошибка:", response.text)
+
+# TOKEN = "Atc|MQEBIHF1wQdkM0hC8VLWs5cVehNu-Kb2gTS6dxGOz5BKr85oXYn1sBcVQaBjhUtnFW67Hy5IdPzErxRnigU1z_8BOHadHAbzGFD8cibxR1mAyHJjOukk9Ych1Yk238pvZh89ad32FbxXFG1h2XluLXcENymTyTtCyLOwuuItzFbvu5PdiDAvaKVgz0TcyzeZhRlzuYPb4UMPtyNm61ZBPlaC2ohMGzIjB8_HhZ2RrXoYGigHmVsxWKQ0rjGqvXidaueRbzk"
+TOKEN = access_token
+
+url = "https://music-api.amazon.com/search/?keywords=hello"
+
+headers = {
+    "Authorization": f"Bearer {TOKEN}"
+}
+
+response = requests.get(url, headers=headers)
+
+if response.status_code == 200:
+    resp_data = response.json()
+    access_token = resp_data["access_token"]
+    print("Access Token:", access_token)
+else:
+    print("Ошибка:", response.text)
+

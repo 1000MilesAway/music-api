@@ -60,11 +60,13 @@ class UserBase(BaseModel):
     sub_expire: Optional[datetime] = None
     api_uses: Optional[int] = None
     enabled_services: Optional[str] = None
+    lang: Optional[str] = None
 
 
 class UserTgCreate(BaseModel):
     tg_id: int
     username: Optional[str] = None
+    lang: str
 
 class UserUpdate(BaseModel):
     username: Optional[str] = None
