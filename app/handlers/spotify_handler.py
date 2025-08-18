@@ -76,7 +76,7 @@ class SpotifyHandler(MusicHandler):
             dict: Словарь с информацией о треке или None, если не удалось получить данные
         """
         try:
-            track_id = urlparse(track_url).path.split('/')[-1]
+            track_id = urlparse(track_url).path.split('/')[2]
         except Exception as e:
             raise HTTPException(status_code=404, detail=f"Error parsing url: {e}")
         
