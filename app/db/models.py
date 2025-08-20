@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, Float, String, Boolean, DateTime, ForeignKey, Table, create_engine
+from sqlalchemy import Column, Integer, Float, String, Boolean, DateTime, ForeignKey, Table, create_engine, BigInteger
 from sqlalchemy.orm import relationship, declarative_base
 from datetime import datetime
 from sqlalchemy import create_engine
@@ -55,7 +55,7 @@ class User(Base):
     __tablename__ = 'users'
 
     id = Column(Integer, primary_key=True, nullable=False) #ID из телеги
-    tg_id = Column(Integer)
+    tg_id = Column(BigInteger)
     username = Column(String(50)) #Username из телеги (у кого то нету)
 
     role_id = Column(Integer, ForeignKey('roles.id', ondelete='SET DEFAULT'), nullable=False, default=1)
