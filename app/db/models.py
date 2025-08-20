@@ -67,7 +67,7 @@ class User(Base):
     sub_expire = Column(DateTime)
 
     lang = Column(String(20))
-    api_uses = Column(Integer, default=50)
+    api_uses = Column(Integer, default=30)
     enabled_services = Column(String((255)), default=str({"apple": 1, "youtube": 1, "yandex": 1, "deezer": 1, "spotify": 1}))
 
     # Связи

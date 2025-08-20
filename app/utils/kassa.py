@@ -18,8 +18,12 @@ async def poll_payment(user_id, plan, payment, crud):
         if payment.status == "succeeded":
             print(f"Payment {p_id} succesfull")
             user = crud.get_user_tg(user_id)
+            if user.sub_expire is None:
+                sub_time = datetime.now() + timedelta(days=30*plan.amount)
+            else:
+                sub_time = user.sub_expire + timedelta(days=30*plan.amount)
 
-            crud.update_user(user.id, {"sub_id": 2, "sub_expire": datetime.now() + timedelta(days=30*plan.amount)})
+            crud.update_user(user.id, {"sub_id": 2, "sub_expire": sub_time})
             crud.create_payment({"user_id": user.id, "plan_id": plan.id, "value": plan.total_price, "time": datetime.now(), "amount": plan.amount})
 
             break

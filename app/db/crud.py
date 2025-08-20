@@ -94,6 +94,20 @@ class CRUD:
             self.session.rollback()
             logger.error(f"Error deleting user: {str(e)}")
             return False
+        
+    def user_minus_api_uses(self, user_id: int):
+        try:
+            user = self.get_user(user_id)
+            
+            uses = user.api_uses - 1
+            setattr(user, 'api_uses', uses)
+            self.session.commit()
+            return user
+
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            logger.error(f"Error updating user: {str(e)}")
+            return None
 
     # ---------------------- Role CRUD ----------------------
     def create_role(self, name: str):
