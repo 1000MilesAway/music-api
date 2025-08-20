@@ -127,7 +127,7 @@ class MultiPlatformHandler:
         for k, v in self.handlers.items():
             if handler == v:
                 continue
-            if handler in ["youtube"]:
+            if k in ["youtube"]:
                 continue
             try:
                 result = v.search_album(track_data["artists"], track_data["album"], track_data["type"])

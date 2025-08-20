@@ -98,8 +98,13 @@ class AppleHandler(MusicHandler):
             }
     def _parse_album_info(self, data):
         data = data["data"][0]
+        artists = data["attributes"]["artistName"]
+        if "&" in artists:
+            artists = artists.split(" & ")
+        else:
+            artists = [artists]
         return {
-                'artists': [data["attributes"]["artistName"]],
+                'artists': artists,
                 'album': data["attributes"]['name'],
                 'type': data['type'],
                 'release_date':data["attributes"]['releaseDate'],
