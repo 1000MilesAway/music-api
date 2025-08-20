@@ -44,6 +44,40 @@ class DeezerHandler(MusicHandler):
             }
         except Exception as e:
             raise HTTPException(status_code=501, detail=f"Error getting deezer track: {e}")
+        
+    def get_album_info(self, album_url: str):
+        """
+        Получает информацию о треке из Deezer по ссылке
+        
+        Параметры:
+            url (str): Ссылка на трек в Deezer (например, 'https://www.deezer.com/track/572099592')
+        
+        Возвращает:
+            dict: Словарь с информацией о треке или None, если не удалось получить данные
+        """
+        try:
+            # Извлекаем ID трека из URL
+            track_id = urlparse(album_url).path.split('/')[-1]
+        except Exception as e:
+            raise HTTPException(status_code=404, detail=f"Error parsing url: {e}")  
+         
+        try:
+            # Делаем запрос к API Deezer
+            response = requests.get(f'https://api.deezer.com/album/{track_id}', proxies=self.proxies)
+            response.raise_for_status()
+            data = response.json()
+            
+            # Формируем результат
+            return {
+                'artists': [data['artist']['name']],
+                'type': data['type'],
+                'album': data['title'],
+                'release_date': data['release_date'],
+                "image": data['cover_big']
+            }
+        except Exception as e:
+            raise HTTPException(status_code=501, detail=f"Error getting deezer track: {e}")
+
 
     def search_track(self, title: str, artists: str, album: str):
         """

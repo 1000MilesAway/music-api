@@ -69,7 +69,7 @@ class MultiPlatformHandler:
                 break
         
         if handler is None:
-            raise Exception()
+            raise HTTPException(status_code=501, detail=f"Not implemented")
 
         track_data = handler.get_track_info(url)
         
@@ -110,7 +110,7 @@ class MultiPlatformHandler:
         handler = None
         handler_name = ""
         for k, v in self.handlers.items():
-            if handler in ["youtube", "deezer"]:
+            if k in ["youtube"]:
                 continue
             if k in domain:
                 handler = self.handlers[k]
@@ -118,7 +118,7 @@ class MultiPlatformHandler:
                 break
         
         if handler is None:
-            raise Exception()
+            raise HTTPException(status_code=501, detail=f"Not implemented")
 
         track_data = handler.get_album_info(url)
 
