@@ -131,6 +131,10 @@ class SpotifyHandler(MusicHandler):
         try:
             headers = {'Authorization': f'Bearer {self.access_token}'}
             resp = requests.get(url=f"https://api.spotify.com/v1/search?q={query}&type=track&limit=5", headers=headers, proxies=self.proxies)
+            if resp.status_code == 401:
+                self._get_access_token()
+                headers['Authorization'] = f'Bearer {self.access_token}'
+                resp = requests.get(url=f"https://api.spotify.com/v1/search?q={query}&type=track&limit=5", headers=headers, proxies=self.proxies)
             resp.raise_for_status()
             data = resp.json()    
         except Exception as e:
@@ -169,6 +173,10 @@ class SpotifyHandler(MusicHandler):
         try:
             headers = {'Authorization': f'Bearer {self.access_token}'}
             resp = requests.get(url=f"https://api.spotify.com/v1/search?q={query}&type=album&limit=5", headers=headers, proxies=self.proxies)
+            if resp.status_code == 401:
+                self._get_access_token()
+                headers['Authorization'] = f'Bearer {self.access_token}'
+                resp = requests.get(url=f"https://api.spotify.com/v1/search?q={query}&type=track&limit=5", headers=headers, proxies=self.proxies)
             resp.raise_for_status()
             data = resp.json()    
         except Exception as e:
