@@ -3,7 +3,7 @@ import base64
 import os
 
 # Ваши данные из TIDAL Developer Dashboard
-CLIENT_ID="***REMOVED***"
+CLIENT_ID="***REMOVED*** "
 CLIENT_SECRET="***REMOVED***"
 # TOKEN='***REMOVED***'
 
@@ -25,7 +25,7 @@ data = {
     "scope": "music:access"
 }
 
-url = "https://api.amazon.com/auth/O2/token"
+url = "https://api.music.amazon.dev/auth/O2/token"
 
 
 response = requests.post(url,headers=headers, json=data)
@@ -40,9 +40,10 @@ else:
 # TOKEN = "Atc|MQEBIHF1wQdkM0hC8VLWs5cVehNu-Kb2gTS6dxGOz5BKr85oXYn1sBcVQaBjhUtnFW67Hy5IdPzErxRnigU1z_8BOHadHAbzGFD8cibxR1mAyHJjOukk9Ych1Yk238pvZh89ad32FbxXFG1h2XluLXcENymTyTtCyLOwuuItzFbvu5PdiDAvaKVgz0TcyzeZhRlzuYPb4UMPtyNm61ZBPlaC2ohMGzIjB8_HhZ2RrXoYGigHmVsxWKQ0rjGqvXidaueRbzk"
 TOKEN = access_token
 
-url = "https://music-api.amazon.com/search/?keywords=hello"
+url = "https://api.music.amazon.dev/v1/albums/?ids=B0064UPU4G%2CB091BHTFTZ%2CB0869N1S7F"
 
 headers = {
+    "x-api-key": CLIENT_ID,
     "Authorization": f"Bearer {TOKEN}"
 }
 
