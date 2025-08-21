@@ -72,6 +72,7 @@ class MultiPlatformHandler:
             raise HTTPException(status_code=501, detail=f"Not implemented")
 
         track_data = handler.get_track_info(url)
+        track_data["srv"] = k
         
         for k, v in self.handlers.items():
             if handler == v:
@@ -121,7 +122,7 @@ class MultiPlatformHandler:
             raise HTTPException(status_code=501, detail=f"Not implemented")
 
         track_data = handler.get_album_info(url)
-
+        track_data["srv"] = k
         
         
         for k, v in self.handlers.items():
