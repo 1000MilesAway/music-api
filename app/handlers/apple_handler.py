@@ -201,9 +201,10 @@ class AppleHandler(MusicHandler):
             score = 0
 
             # Check if artist name matches (case insensitive)
-            for artist in artists:
-                if re.sub(r'[\.]', '', artist.lower()) in re.sub(r'[\.]', '', t["artistName"].lower()): 
-                    score += 1
+            if artists:
+                for artist in artists:
+                    if re.sub(r'[\.]', '', artist.lower()) in re.sub(r'[\.]', '', t["artistName"].lower()): 
+                        score += 1
 
 
             # Check if track name is similar

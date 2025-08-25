@@ -117,14 +117,16 @@ class DeezerHandler(MusicHandler):
             def match_score(t):
                 score = 0
                 # Check if artist name matches (case insensitive)
-                if re.sub(r'[\.]', '', artists[0].lower()) in re.sub(r'[\.]', '', t['artist']['name'].lower()):
-                    score += 1
+                if artists:
+                    if re.sub(r'[\.]', '', artists[0].lower()) in re.sub(r'[\.]', '', t['artist']['name'].lower()):
+                        score += 1
                 # Check if track name is similar
                 if re.sub(r'[\.]', '', title.lower()) == re.sub(r'[\.]', '', t['title'].lower()):
                     score += 1
                 # If album was provided, check for album match
-                if album and album.lower() in t['album']['title'].lower():
-                    score += 1
+                if album:
+                    if album and album.lower() in t['album']['title'].lower():
+                        score += 1
                 return score
                 
             # Sort tracks by match score (highest first)

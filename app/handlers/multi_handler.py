@@ -95,7 +95,7 @@ class MultiPlatformHandler:
 
         return {"services_data": result_responses, "track_data": track_data}
 
-    def search_album_on_platforms(self, url: str):
+    def search_album_on_platforms(self, url: str, filter_srvc):
         """
         Делает поиск по платформам из полученных из ссылки данных
         
@@ -130,6 +130,8 @@ class MultiPlatformHandler:
                 continue
             if k in ["youtube"]:
                 continue
+            if not filter_srvc[k]:
+                continue
             try:
                 result = v.search_album(track_data["artists"], track_data["album"], track_data["type"])
                 if result is None:
@@ -141,6 +143,32 @@ class MultiPlatformHandler:
         
 
         return {"services_data": result_responses, "track_data": track_data}
+    
+    def user_search_request(self, query, filter_srvc):
+        """
+        Делает поиск по платформам из полученных из ссылки данных
+        
+        Параметры:
+            url (str): Ссылка на альбом в одной из платформ (youtube, deezer не поддерживаются)
+        
+        Возвращает:
+            dict: Словарь с найденными ссылками на различные платформы
+        """
+        
+        result_responses = {}
+        for k, v in self.handlers.items():
+            if not filter_srvc[k]:
+                continue
+            try:
+                result = v.search_track(query, None, None)
+                if result is None:
+                    logger.warning(f"not found track {query} on service {k.capitalize()}")
+                result_responses[k] = result
+            except Exception as e:
+                logger.error(f"searching track {query} on service {k.capitalize()}: {str(e)}")
+                result_responses[k] = None
+
+        return {"services_data": result_responses}
 
 def get_domain_from_url_basic(url):
     parsed_url = urlparse(url)

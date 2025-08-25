@@ -199,14 +199,16 @@ class SpotifyHandler(MusicHandler):
         def match_score(t):
             score = 0
             # Check if artist name matches (case insensitive)
-            score += self._match_artists(t['artists'], artists)
+            if artists:
+                score += self._match_artists(t['artists'], artists)
             # Check if track name is similar
             if re.sub(r'[\.]', '', title.lower()) in re.sub(r'[\.]', '', t['name'].lower()):
             # if track.lower() in t['name'].lower():
                 score += 1
             # If album was provided, check for album match
-            if album and any(album.lower() in t['album']['name'].lower() for a in t['artists']):
-                score += 1
+            if album:
+                if album and any(album.lower() in t['album']['name'].lower() for a in t['artists']):
+                    score += 1
 
             score += t['popularity'] * 0.01
             return score

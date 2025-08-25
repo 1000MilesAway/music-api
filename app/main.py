@@ -154,7 +154,8 @@ def find_albums(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
             raise HTTPException(status_code=402, detail=f"User exceed search quota")
 
     user_url = data.url
-    result = mph.search_album_on_platforms(user_url)
+    filter_srvc = eval(user.enabled_services)
+    result = mph.search_album_on_platforms(user_url, filter_srvc)
     
     links_found = {platform: info['url'] if info else None for platform, info in result["services_data"].items()}
     crud.create_log(user.id, links_found, user_url, "album", )
@@ -190,6 +191,33 @@ def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
     if user.sub_id == 1:
         crud.user_minus_api_uses(user.id)
 
+        
+    return result
+
+@app.post("/search/custom", tags=["Music"])
+def find_tracks_custom(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annotated[str, Depends(oauth2_scheme)], 
+    if 1:
+        if data.user_id:
+            # user_id = data.user_id
+            user = crud.get_user(data.user_id)
+        elif data.tg_id:
+            # user_id = crud.get_user_tg(data.user_id).id
+            user = crud.get_user_tg(data.tg_id)
+        else:
+            raise HTTPException(status_code=403)
+
+        if user is None:
+            raise HTTPException(status_code=403)
+
+        if user.sub_id == 1 and user.api_uses == 0:
+            raise HTTPException(status_code=402, detail=f"User exceed search quota")
+
+    user_url = data.url
+    filter_srvc = eval(user.enabled_services)
+    result = mph.user_search_request(user_url, filter_srvc)
+
+    if user.sub_id == 1:
+        crud.user_minus_api_uses(user.id)
         
     return result
 

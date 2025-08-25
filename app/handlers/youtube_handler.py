@@ -76,7 +76,10 @@ class YouTubeHandler(MusicHandler):
             str: URL трека или None, если не удалось найти
         """
         try:
-            search_results = self.client.search(f"{artists[0]} {title}", filter="songs")
+            if artists:
+                search_results = self.client.search(f"{artists[0]} {title}", filter="songs")
+            else:
+                search_results = self.client.search(f"{title}", filter="songs")
         except Exception as e:
             raise HTTPException(status_code=502, detail=f"Error searching youtube track: {e}")
         

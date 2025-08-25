@@ -52,7 +52,10 @@ class YandexHandler(MusicHandler):
         Возвращает:
             str: URL трека или None, если не удалось найти
         """
-        query = f"{title} {','.join(artists)}"
+        if artists:
+            query = f"{title} {','.join(artists)}"
+        else:
+            query = f"{title}"
 
         try:
             search_result = self.client.search(query, type_="track", playlist_in_best=False)
@@ -136,13 +139,15 @@ class YandexHandler(MusicHandler):
 
 
             # Check if artist name matches (case insensitive)
-            score += self._match_artists(t.artists_name(), artists)
+            if artists:
+                score += self._match_artists(t.artists_name(), artists)
 
             # If album was provided, check for album match
-            if album.lower() in t.title.lower():
-                score += 1
-                if album_type == t.type:
+            if album:
+                if album.lower() in t.title.lower():
                     score += 1
+                    if album_type == t.type:
+                        score += 1
 
             return score
                 
