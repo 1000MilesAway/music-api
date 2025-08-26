@@ -6,12 +6,18 @@ from sqlalchemy.orm import sessionmaker
 
 Base = declarative_base()
 
-user_services = Table(
-    'user_services',
-    Base.metadata,
-    Column('user_id', Integer, ForeignKey('users.id')),
-    Column('service_id', Integer, ForeignKey('music_services.id'))
-)
+# user_services = Table(
+#     'user_services',
+#     Base.metadata,
+#     Column('user_id', Integer, ForeignKey('users.id', ondelete='CASCADE'), primary_key=True),
+#     Column('service_id', Integer, ForeignKey('music_services.id', ondelete='CASCADE'), primary_key=True)
+# )
+
+class UserServices(Base):
+    __tablename__ = 'user_services'
+    user_id = Column(Integer, ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    service_id = Column(Integer, ForeignKey('music_services.id', ondelete='CASCADE'), primary_key=True)
+
 
 class Role(Base):
     __tablename__ = 'roles'
@@ -87,7 +93,7 @@ class User(Base):
     payments = relationship("Payment")
     role_ref = relationship("Role", back_populates="users", foreign_keys=[role_id])
     sub_ref = relationship("Sub", back_populates="users", foreign_keys=[sub_id])
-    relationship("Service", secondary=user_services, backref="users")
+    enabled_services = relationship("Service", secondary=user_services, backref="users")
     
 
 class SearchQueries(Base):

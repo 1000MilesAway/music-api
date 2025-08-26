@@ -1,7 +1,7 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload
 from sqlalchemy import func
-from db.models import  User, Role, Sub, Plan, Payment, SearchQueries, Service
+from db.models import  User, Role, Sub, Plan, Payment, SearchQueries, Service, UserServices
 from db.database import get_db
 from datetime import datetime, timedelta
 
@@ -19,10 +19,29 @@ class CRUD:
         self.session = session
 
     # ---------------------- User CRUD ----------------------
+    def get_default_service_ids(self):
+        default_services = self.db.query(Service).filter(
+            Service.name.in_(["apple", "youtube", "yandex", "deezer", "spotify"]),
+            Service.enabled == True
+        ).all()
+        
+        return [service.id for service in default_services]
+    
     def create_user(self, user_data: dict):
         try:
             new_user = User(**user_data)
             self.session.add(new_user)
+
+                        # Получаем дефолтные сервисы
+            default_service_ids = self.get_default_service_ids()
+            self.session.flush
+            
+            # Добавляем связи с сервисами
+            for service_id in default_service_ids:
+                # Вставляем запись в таблицу связей
+                stmt = UserServices(user_id=user.id, service_id=service_id)
+                self.session.add(stmt)
+
             self.session.commit()
             return new_user
         except SQLAlchemyError as e:
@@ -111,14 +130,14 @@ class CRUD:
     # ------------------ Services CRUD ----------------------
     def get_user_srv_enabled_names(self, user_id: int):
         try:
-            user = self.db.query(User).filter(User.id == user_id).first()
+            user = self.session.query(User).filter(User.id == user_id).first()
             if not user or not user.enabled_services:
                 return []
             
-            enabled_services = self.db.query(Service).filter(Service.id.in_(user.enabled_services), Service.enabled == True).all()
-        
-            # Возвращаем список имен сервисов
-            return [service.name for service in enabled_services]
+            
+            # Если используете связь многие-ко-многим
+            elif hasattr(user, 'enabled_services_rel'):
+                return [service.name for service in user.enabled_services_rel if service.enabled]
         except SQLAlchemyError as e:
             self.session.rollback()
             logger.error(f"Error updating user: {str(e)}")
