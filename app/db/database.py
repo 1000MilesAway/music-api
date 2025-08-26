@@ -84,6 +84,7 @@ def init_db():
                 Service(id=5, name="spotify", enabled=True),
                 Service(id=6, name="amazon", enabled=True),
             ]
+            db.add_all(srvs)
 
         db.commit()
     except Exception as e:
