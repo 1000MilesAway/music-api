@@ -93,7 +93,7 @@ class User(Base):
     payments = relationship("Payment")
     role_ref = relationship("Role", back_populates="users", foreign_keys=[role_id])
     sub_ref = relationship("Sub", back_populates="users", foreign_keys=[sub_id])
-    enabled_services = relationship("Service", secondary=user_services, backref="users")
+    enabled_services = relationship("Service", secondary="user_services", backref="users")
     
 
 class SearchQueries(Base):
