@@ -6,6 +6,12 @@ from sqlalchemy.orm import sessionmaker
 
 Base = declarative_base()
 
+user_services = Table(
+    'user_services',
+    Base.metadata,
+    Column('user_id', Integer, ForeignKey('users.id')),
+    Column('service_id', Integer, ForeignKey('music_services.id'))
+)
 
 class Role(Base):
     __tablename__ = 'roles'
@@ -76,11 +82,12 @@ class User(Base):
     lang = Column(String(20))
     api_uses = Column(Integer, default=30)
     # enabled_services = Column(String((255)), default=str({"apple": 1, "youtube": 1, "yandex": 1, "deezer": 1, "spotify": 1})) # Старая реализация
-    enabled_services = Column(ARRAY(Integer), default=[1,2,3,4,5,6])
+    # enabled_services = Column(ARRAY(Integer), default=[1,2,3,4,5,6])
     # Связи
     payments = relationship("Payment")
     role_ref = relationship("Role", back_populates="users", foreign_keys=[role_id])
     sub_ref = relationship("Sub", back_populates="users", foreign_keys=[sub_id])
+    relationship("Service", secondary=user_services, backref="users")
     
 
 class SearchQueries(Base):
