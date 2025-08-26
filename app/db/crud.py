@@ -1,7 +1,7 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload
 from sqlalchemy import func
-from db.models import  User, Role, Sub, Plan, Payment, SearchQueries
+from db.models import  User, Role, Sub, Plan, Payment, SearchQueries, Service
 from db.database import get_db
 from datetime import datetime, timedelta
 
@@ -108,7 +108,22 @@ class CRUD:
             self.session.rollback()
             logger.error(f"Error updating user: {str(e)}")
             return None
-
+    # ------------------ Services CRUD ----------------------
+    def get_user_srv_enabled_names(self, user_id: int):
+        try:
+            user = self.db.query(User).filter(User.id == user_id).first()
+            if not user or not user.enabled_services:
+                return []
+            
+            enabled_services = self.db.query(Service).filter(Service.id.in_(user.enabled_services), Service.enabled == True).all()
+        
+            # Возвращаем список имен сервисов
+            return [service.name for service in enabled_services]
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            logger.error(f"Error updating user: {str(e)}")
+            return []
+            
     # ---------------------- Role CRUD ----------------------
     def create_role(self, name: str):
         try:

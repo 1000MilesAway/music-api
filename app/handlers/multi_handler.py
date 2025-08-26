@@ -22,6 +22,7 @@ else:
         "https": "http://127.0.0.1:2080"
     }
 
+MF_TOKEN = '***REMOVED***'
 
 APPLE_TOKEN = "***REMOVED***"
 

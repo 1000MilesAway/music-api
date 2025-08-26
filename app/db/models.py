@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, Float, String, Boolean, DateTime, ForeignKey, Table, create_engine, BigInteger
+from sqlalchemy import Column, Integer, Float, String, Boolean, DateTime, ForeignKey, Table, create_engine, BigInteger, ARRAY
 from sqlalchemy.orm import relationship, declarative_base
 from datetime import datetime
 from sqlalchemy import create_engine
@@ -23,6 +23,13 @@ class Sub(Base):
     # prices = Column(String(255), ) # {1: 250, 3: , 6: 1350, 12: 2400}
 
     users = relationship("User", back_populates="sub_ref")
+
+class Service(Base):
+    __tablename__ = 'music_services'
+
+    id = Column(Integer, primary_key=True)
+    name = Column(String(50), unique=True, nullable=False)
+    enabled = Column(Boolean )
 
 class Payment(Base):
     __tablename__ = 'payments'
@@ -68,12 +75,13 @@ class User(Base):
 
     lang = Column(String(20))
     api_uses = Column(Integer, default=30)
-    enabled_services = Column(String((255)), default=str({"apple": 1, "youtube": 1, "yandex": 1, "deezer": 1, "spotify": 1}))
-
+    # enabled_services = Column(String((255)), default=str({"apple": 1, "youtube": 1, "yandex": 1, "deezer": 1, "spotify": 1})) # Старая реализация
+    enabled_services = Column(ARRAY(Integer), default=[1,2,3,4,5,6])
     # Связи
     payments = relationship("Payment")
     role_ref = relationship("Role", back_populates="users", foreign_keys=[role_id])
     sub_ref = relationship("Sub", back_populates="users", foreign_keys=[sub_id])
+    
 
 class SearchQueries(Base):
     __tablename__ = 'search_log'

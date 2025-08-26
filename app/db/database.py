@@ -2,7 +2,7 @@ import os
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker, scoped_session
 from dotenv import load_dotenv
-from db.models import Base, User, Role, Sub, Plan
+from db.models import Base, User, Role, Sub, Plan, Service
 import logging
 
 logger = logging.getLogger(__name__)
@@ -74,6 +74,16 @@ def init_db():
                 Plan(id=4, total_price=2400, amount=12)
             ]
             db.add_all(plans)
+
+        if not db.query(Service).count():
+            srvs = [
+                Service(id=1, name="apple", enabled=True),
+                Service(id=2, name="youtube", enabled=True),
+                Service(id=3, name="yandex", enabled=True),
+                Service(id=4, name="deezer", enabled=True),
+                Service(id=5, name="spotify", enabled=True),
+                Service(id=6, name="amazon", enabled=True),
+            ]
 
         db.commit()
     except Exception as e:

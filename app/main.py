@@ -184,7 +184,8 @@ def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
             raise HTTPException(status_code=402, detail=f"User exceed search quota")
 
     user_url = data.url
-    filter_srvc = eval(user.enabled_services)
+    # filter_srvc = eval(user.enabled_services)
+    filter_srvc = crud.get_user_srv_enabled_names(user.id)
     result = mph.search_track_on_platforms(user_url, filter_srvc)
 
     links_found = {platform: info['url'] if info else None for platform, info in result["services_data"].items()}
