@@ -176,14 +176,17 @@ class MultiPlatformHandler:
     
 
     def mf_track_by_url(self, url: str, filter_srvc):
+        try:
 
-        services = [k for k, v in filter_srvc.items()]
+            services = [k for k, v in filter_srvc.items()]
 
-        result = self.mf_handler.get_on_services_track(url, services)
+            result = self.mf_handler.get_on_services_track(url, services)
 
-        return result
+            return result
 
-
+        except Exception as e:
+            logger.error(f"MF error: {str(e)}")
+            raise e
 
 def get_domain_from_url_basic(url):
     parsed_url = urlparse(url)

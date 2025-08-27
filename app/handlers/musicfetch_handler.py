@@ -53,10 +53,10 @@ class MFHandler():
         
         track_data = {
             "title": tracks["name"],
-            "artists": [x['name'] for x in tracks["artists"]],
-            "album": tracks["albums"][0]["name"],
+            "artists": [x['name'] for x in tracks["artists"]] if  tracks.get("artists") is not None else [],
+            "album": tracks["albums"][0]["name"] if tracks.get("albums") is not None else "",
             "release_date": tracks.get("releaseDate"),
-            "duration_ms": tracks["duration"],
+            "duration_ms": tracks.get("duration", 0),
             "image": tracks["image"]["url"]
         }
         services_data = {}
