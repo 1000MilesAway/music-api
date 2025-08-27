@@ -4,7 +4,9 @@ from handlers.deezer_handler import DeezerHandler
 from handlers.youtube_handler import YouTubeHandler
 from handlers.yandex_handler import YandexHandler
 from handlers.apple_handler import AppleHandler
-from handlers.tidal_handler import TidalHandler
+# from handlers.tidal_handler import TidalHandle
+
+from handlers.musicfetch_handler import MFHandler
 from urllib.parse import urlparse
 import os
 
@@ -49,6 +51,7 @@ class MultiPlatformHandler:
             "spotify": SpotifyHandler(SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, proxies),
             # "tidal": TidalHandler(proxies)
         }
+        self.mf_handler = MFHandler(MF_TOKEN)
     
     def search_track_on_platforms(self, url: str, filter_srvc):
         """
@@ -170,6 +173,17 @@ class MultiPlatformHandler:
                 result_responses[k] = None
 
         return {"services_data": result_responses}
+    
+
+    def mf_track_by_url(self, url: str, filter_srvc):
+
+        services = [k for k, v in filter_srvc.items()]
+
+        result = self.mf_handler.get_on_services_track(url, services)
+
+        return result
+
+
 
 def get_domain_from_url_basic(url):
     parsed_url = urlparse(url)

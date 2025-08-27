@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordBearer
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List, Optional, Annotated
 from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
@@ -16,6 +16,7 @@ import logging
 import uvicorn
 from uvicorn.config import LOGGING_CONFIG
 
+from db.models import Service
 from handlers.multi_handler import MultiPlatformHandler
 
 IS_PROD = os.getenv("IS_PROD", False)
@@ -61,6 +62,14 @@ app.add_middleware(
 
 mph = MultiPlatformHandler()
 
+class ServiceBase(BaseModel):
+    id: int
+    name: str
+    enabled: Optional[bool] = None
+
+    class Config:
+        orm_mode = True
+
 class UserBase(BaseModel):
     id: int
     tg_id: int
@@ -70,8 +79,12 @@ class UserBase(BaseModel):
     ref_id: Optional[int] = None
     sub_expire: Optional[datetime] = None
     api_uses: Optional[int] = None
-    enabled_services: Optional[str] = None
     lang: Optional[str] = None
+    # enabled_services: List[UserServices] = None
+    enabled_services: List[ServiceBase] = []
+
+    class Config:
+        orm_mode = True
 
 
 class UserTgCreate(BaseModel):
@@ -88,7 +101,9 @@ class UserUpdate(BaseModel):
     sub_expire: Optional[datetime] = None
     vless_key: Optional[str] = None
     api_uses: Optional[int] = None
-    enabled_services: Optional[str] = None
+
+class UserUpdateServices(BaseModel):
+    enabled_services: str = None
 
 class FindTrack(BaseModel):
     user_id: Optional[int] = None
@@ -124,10 +139,22 @@ def get_user_tg(user_id: int, crud: CRUD = Depends(get_crud)):
     return db_user
 
 @tg_user_router.put("/{user_id}", response_model=UserBase, tags=["Users"])
-def create_user_tg(user_id: int, user: UserUpdate, crud: CRUD = Depends(get_crud)):
+def update_user_tg(user_id: int, user: UserUpdate, crud: CRUD = Depends(get_crud)):
     db_user = crud.update_user_tg(user_id, user.dict(exclude_unset=True))
     if db_user is None:
         raise HTTPException(status_code=404, detail="User not found")
+    return db_user
+
+@tg_user_router.post("/services/{user_id}", tags=["Users"])
+def update_user_services_tg(user_id: int, data: ServiceBase, crud: CRUD = Depends(get_crud)):
+    db_user = crud.get_user_tg(user_id)
+    db_user = crud.create_service_user(db_user.id, data.id)
+    return db_user
+
+@tg_user_router.delete("/services/{user_id}",  tags=["Users"])
+def update_user_services_tg(user_id: int, data: ServiceBase, crud: CRUD = Depends(get_crud)):
+    db_user = crud.get_user_tg(user_id)
+    db_user = crud.delete_service_user(db_user.id, data.id)
     return db_user
 
 @app.get("/plans", tags=["Plans"])
@@ -154,7 +181,7 @@ def find_albums(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
             raise HTTPException(status_code=402, detail=f"User exceed search quota")
 
     user_url = data.url
-    filter_srvc = eval(user.enabled_services)
+    filter_srvc = get_enabled_services_user(user.enabled_services)
     result = mph.search_album_on_platforms(user_url, filter_srvc)
     
     links_found = {platform: info['url'] if info else None for platform, info in result["services_data"].items()}
@@ -184,11 +211,12 @@ def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
             raise HTTPException(status_code=402, detail=f"User exceed search quota")
 
     user_url = data.url
-    # filter_srvc = eval(user.enabled_services)
-    filter_srvc = crud.get_user_srv_enabled_names(user.id)
-    result = mph.search_track_on_platforms(user_url, filter_srvc)
+    filter_srvc = get_enabled_services_user(user.enabled_services)
 
-    links_found = {platform: info['url'] if info else None for platform, info in result["services_data"].items()}
+    # result = mph.search_track_on_platforms(user_url, filter_srvc) ## Свой поиск
+    result = mph.mf_track_by_url(user_url, filter_srvc) ## MusicFetch поиск
+    
+    # links_found = {platform: info['url'] if info else None for platform, info in result["services_data"].items()}
     if user.sub_id == 1:
         crud.user_minus_api_uses(user.id)
 
@@ -214,13 +242,28 @@ def find_tracks_custom(data: FindTrack, crud: CRUD = Depends(get_crud)): #token:
             raise HTTPException(status_code=402, detail=f"User exceed search quota")
 
     user_url = data.url
-    filter_srvc = eval(user.enabled_services)
+    # system_services = crud.get_enabled_services()
+    filter_srvc = get_enabled_services_user(user.enabled_services)
     result = mph.user_search_request(user_url, filter_srvc)
 
     if user.sub_id == 1:
         crud.user_minus_api_uses(user.id)
         
     return result
+
+
+def get_enabled_services_user(user_services):
+    result = {}
+    for srvc in user_services:
+        result[srvc.name] = srvc.enabled
+    return result
+
+
+
+@app.get("/services/enabled", response_model=List[ServiceBase], tags=["Services"])
+def get_enabled_services(crud: CRUD = Depends(get_crud)):
+    return crud.get_enabled_services()
+
 
 @app.get("/info/daily", tags=["Search"])
 def get_log(crud: CRUD = Depends(get_crud)):

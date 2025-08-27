@@ -3,6 +3,7 @@ from sqlalchemy.orm import relationship, declarative_base
 from datetime import datetime
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from typing import List
 
 Base = declarative_base()
 
@@ -42,6 +43,9 @@ class Service(Base):
     id = Column(Integer, primary_key=True)
     name = Column(String(50), unique=True, nullable=False)
     enabled = Column(Boolean )
+
+    def __get_pydantic_core_schema_():
+        return 
 
 class Payment(Base):
     __tablename__ = 'payments'
@@ -94,6 +98,7 @@ class User(Base):
     role_ref = relationship("Role", back_populates="users", foreign_keys=[role_id])
     sub_ref = relationship("Sub", back_populates="users", foreign_keys=[sub_id])
     enabled_services = relationship("Service", secondary="user_services", backref="users")
+
     
 
 class SearchQueries(Base):

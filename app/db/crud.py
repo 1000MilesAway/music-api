@@ -20,7 +20,7 @@ class CRUD:
 
     # ---------------------- User CRUD ----------------------
     def get_default_service_ids(self):
-        default_services = self.db.query(Service).filter(
+        default_services = self.session.query(Service).filter(
             Service.name.in_(["apple", "youtube", "yandex", "deezer", "spotify"]),
             Service.enabled == True
         ).all()
@@ -34,12 +34,12 @@ class CRUD:
 
                         # Получаем дефолтные сервисы
             default_service_ids = self.get_default_service_ids()
-            self.session.flush
+            self.session.flush()
             
             # Добавляем связи с сервисами
             for service_id in default_service_ids:
                 # Вставляем запись в таблицу связей
-                stmt = UserServices(user_id=user.id, service_id=service_id)
+                stmt = UserServices(user_id=new_user.id, service_id=service_id)
                 self.session.add(stmt)
 
             self.session.commit()
@@ -51,7 +51,7 @@ class CRUD:
 
     def get_user(self, user_id: int):
         try:
-            return self.session.query(User).filter(User.id == user_id).first()
+            return self.session.query(User).options(joinedload(User.enabled_services)).filter(User.id == user_id).first()
         except SQLAlchemyError as e:
             self.session.rollback()
             logger.error(f"Error updating node: {str(e)}")
@@ -59,7 +59,7 @@ class CRUD:
         
     def get_user_tg(self, user_id: int):
         try:
-            return self.session.query(User).filter(User.tg_id == user_id).first()
+            return self.session.query(User).options(joinedload(User.enabled_services)).filter(User.tg_id == user_id).first()
         except SQLAlchemyError as e:
             self.session.rollback()
             logger.error(f"Error updating node: {str(e)}")
@@ -128,21 +128,46 @@ class CRUD:
             logger.error(f"Error updating user: {str(e)}")
             return None
     # ------------------ Services CRUD ----------------------
-    def get_user_srv_enabled_names(self, user_id: int):
+    def get_enabled_services(self):
         try:
-            user = self.session.query(User).filter(User.id == user_id).first()
-            if not user or not user.enabled_services:
-                return []
-            
-            
-            # Если используете связь многие-ко-многим
-            elif hasattr(user, 'enabled_services_rel'):
-                return [service.name for service in user.enabled_services_rel if service.enabled]
+            sas = self.session.query(Service).filter(Service.enabled == True).all()
+            return sas
         except SQLAlchemyError as e:
             self.session.rollback()
-            logger.error(f"Error updating user: {str(e)}")
-            return []
-            
+            logger.error(f"Error updating node: {str(e)}")
+            return None
+        
+    def create_service_user(self, user_id, srvc_id):
+        try:
+            srvc = UserServices(user_id=user_id, service_id=srvc_id)
+            self.session.add(srvc)
+            self.session.commit()
+            return srvc
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            logger.error(f"Error creating service relation: {str(e)}")
+            return None
+
+    def delete_service_user(self, user_id, srvc_id):
+        try:
+            user_service = self.session.query(UserServices).filter(
+                UserServices.user_id == user_id,
+                UserServices.service_id == srvc_id
+            ).first()
+            if user_service:
+                self.session.delete(user_service)
+                self.session.commit()
+                return True
+            else:
+                logger.warning(f"Service relation not found for user_id {user_id} and service_id {srvc_id}")
+                return False
+
+
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            logger.error(f"Error service relation: {str(e)}")
+            return None
+
     # ---------------------- Role CRUD ----------------------
     def create_role(self, name: str):
         try:
