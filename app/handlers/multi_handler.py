@@ -53,7 +53,103 @@ class MultiPlatformHandler:
         }
         self.mf_handler = MFHandler(MF_TOKEN)
     
-    def search_track_on_platforms(self, url: str, filter_srvc):
+    # def search_track_on_platforms(self, url: str, filter_srvc):
+    #     """
+    #     Делает поиск по платформам из полученных из ссылки данных
+        
+    #     Параметры:
+    #         url (str): Ссылка на трек в одной из платформ (например, 'https://open.spotify.com/track/4EC81w5nKG5tZlkHyKT2vO')
+        
+    #     Возвращает:
+    #         dict: Словарь с найденными ссылками на различные платформы
+    #     """
+    #     domain = get_domain_from_url_basic(url)
+    #     result_responses = {}
+
+    #     handler = None
+    #     for k, v in self.handlers.items():
+    #         if k in domain:
+    #             handler = self.handlers[k]
+    #             break
+        
+    #     if handler is None:
+    #         raise HTTPException(status_code=501, detail=f"Not implemented")
+
+    #     track_data = handler.get_track_info(url)
+    #     track_data["srv"] = k
+        
+    #     for k, v in self.handlers.items():
+    #         if handler == v:
+    #             continue
+    #         if not filter_srvc[k]:
+    #             continue
+    #         try:
+    #             result = v.search_track(track_data["title"], track_data["artists"], track_data["album"])
+    #             if result is None:
+    #                 result = v.search_track(track_data["title"], track_data["artists"], None)
+    #                 if result is None:
+    #                     logger.warning(f"not found track {url} on service {k.capitalize()}")
+    #             result_responses[k] = result
+    #         except Exception as e:
+    #             logger.error(f"searching track {url} on service {k.capitalize()}: {str(e)}")
+    #             result_responses[k] = None
+        
+        
+    #     text = f"{track_data['title']} | {track_data['artists']}"
+
+    #     return {"services_data": result_responses, "track_data": track_data}
+
+
+    # def search_album_on_platforms(self, url: str, filter_srvc):
+    #     """
+    #     Делает поиск по платформам из полученных из ссылки данных
+        
+    #     Параметры:
+    #         url (str): Ссылка на альбом в одной из платформ (youtube, deezer не поддерживаются)
+        
+    #     Возвращает:
+    #         dict: Словарь с найденными ссылками на различные платформы
+    #     """
+    #     domain = get_domain_from_url_basic(url)
+    #     result_responses = {}
+
+    #     handler = None
+    #     handler_name = ""
+    #     for k, v in self.handlers.items():
+    #         if k in ["youtube"]:
+    #             continue
+    #         if k in domain:
+    #             handler = self.handlers[k]
+    #             handler_name = domain
+    #             break
+        
+    #     if handler is None:
+    #         raise HTTPException(status_code=501, detail=f"Not implemented")
+
+    #     track_data = handler.get_album_info(url)
+    #     track_data["srv"] = k
+        
+        
+    #     for k, v in self.handlers.items():
+    #         if handler == v:
+    #             continue
+    #         if k in ["youtube"]:
+    #             continue
+    #         if not filter_srvc[k]:
+    #             continue
+    #         try:
+    #             result = v.search_album(track_data["artists"], track_data["album"], track_data["type"])
+    #             if result is None:
+    #                 logger.warning(f"not found album {url} on {k.capitalize()}")
+    #             result_responses[k] = result
+    #         except Exception as e:
+    #             logger.error(f"searching album {url} on {k.capitalize()}: {str(e)}")
+    #             result_responses[k] = None
+        
+
+    #     return {"services_data": result_responses, "track_data": track_data}
+
+    def search_on_platforms(self, url: str, filter_srvc, type="track"):
         """
         Делает поиск по платформам из полученных из ссылки данных
         
@@ -64,42 +160,35 @@ class MultiPlatformHandler:
             dict: Словарь с найденными ссылками на различные платформы
         """
         domain = get_domain_from_url_basic(url)
-        result_responses = {}
 
         handler = None
         for k, v in self.handlers.items():
             if k in domain:
                 handler = self.handlers[k]
-                break
-        
-        if handler is None:
-            raise HTTPException(status_code=501, detail=f"Not implemented")
+                if k in ["spotify", "apple"]:
+                    return self.mf_by_url(url, filter_srvc)
+                else:
+                    if type == "track":
+                        track_data = handler.get_track_info(url)
+                    elif type == "album":
+                        track_data = handler.get_album_info(url)
+                    else:
+                        raise HTTPException(status_code=501, detail="Wrong media type")
 
-        track_data = handler.get_track_info(url)
-        track_data["srv"] = k
-        
-        for k, v in self.handlers.items():
-            if handler == v:
-                continue
-            if not filter_srvc[k]:
-                continue
-            try:
-                result = v.search_track(track_data["title"], track_data["artists"], track_data["album"])
-                if result is None:
-                    result = v.search_track(track_data["title"], track_data["artists"], None)
-                    if result is None:
-                        logger.warning(f"not found track {url} on service {k.capitalize()}")
-                result_responses[k] = result
-            except Exception as e:
-                logger.error(f"searching track {url} on service {k.capitalize()}: {str(e)}")
-                result_responses[k] = None
-        
-        
-        text = f"{track_data['title']} | {track_data['artists']}"
+                    for h in ["spotify", "apple"]:
+                        if type == "track":
+                            result = self.handlers[h].search_track(track_data["title"], track_data["artists"], track_data["album"])
+                        elif type == "album":
+                            result = self.handlers[h].search_album(track_data["artists"], track_data["album"], track_data["type"])
+                        else:
+                            raise HTTPException(status_code=501, detail="Wrong media type")
+                        if result is not None:
+                            return self.mf_by_url(result["url"], filter_srvc)
 
-        return {"services_data": result_responses, "track_data": track_data}
+        else:      
+            return self.mf_by_url(url, filter_srvc)
 
-    def search_album_on_platforms(self, url: str, filter_srvc):
+    def user_search_query(self, query, filter_srvc):
         """
         Делает поиск по платформам из полученных из ссылки данных
         
@@ -109,103 +198,93 @@ class MultiPlatformHandler:
         Возвращает:
             dict: Словарь с найденными ссылками на различные платформы
         """
-        domain = get_domain_from_url_basic(url)
+        
         result_responses = {}
+        try:
+            for h in ["spotify", "apple"]:
+                try:
+                    result = self.handlers[h].search_album(None, query, None)
+                except Exception as e:
+                    logger.error(f"searching track {query} on service {h}: {str(e)}")
+                    continue
+                if result is not None:
+                    return self.mf_by_url(result["url"], filter_srvc)
+                
+            else:
+                for h in ["spotify", "apple"]:
+                    try:
+                        result = self.handlers[h].search_track(query, None, None)
+                    except Exception as e:
+                        logger.error(f"searching track {query} on service {h}: {str(e)}")
+                        continue
+                    if result is not None:
+                        return self.mf_by_url(result["url"], filter_srvc)
+                else:
+                    return None
 
-        handler = None
-        handler_name = ""
-        for k, v in self.handlers.items():
-            if k in ["youtube"]:
-                continue
-            if k in domain:
-                handler = self.handlers[k]
-                handler_name = domain
-                break
-        
-        if handler is None:
-            raise HTTPException(status_code=501, detail=f"Not implemented")
+        except Exception as e:
+            logger.error(f"Unexpected error in user query search: {str(e)}")
+            return {}
 
-        track_data = handler.get_album_info(url)
-        track_data["srv"] = k
-        
-        
-        for k, v in self.handlers.items():
-            if handler == v:
-                continue
-            if k in ["youtube"]:
-                continue
-            if not filter_srvc[k]:
-                continue
-            try:
-                result = v.search_album(track_data["artists"], track_data["album"], track_data["type"])
-                if result is None:
-                    logger.warning(f"not found album {url} on {k.capitalize()}")
-                result_responses[k] = result
-            except Exception as e:
-                logger.error(f"searching album {url} on {k.capitalize()}: {str(e)}")
-                result_responses[k] = None
-        
 
-        return {"services_data": result_responses, "track_data": track_data}
+    # def user_search_request_track(self, query, filter_srvc):
+    #     """
+    #     Делает поиск по платформам из полученных из ссылки данных
+        
+    #     Параметры:
+    #         url (str): Ссылка на альбом в одной из платформ (youtube, deezer не поддерживаются)
+        
+    #     Возвращает:
+    #         dict: Словарь с найденными ссылками на различные платформы
+    #     """
+        
+    #     result_responses = {}
+    #     for k, v in self.handlers.items():
+    #         if not filter_srvc[k]:
+    #             continue
+    #         try:
+    #             result = v.search_track(query, None, None)
+    #             if result is None:
+    #                 logger.warning(f"not found track {query} on service {k.capitalize()}")
+    #             result_responses[k] = result
+    #         except Exception as e:
+    #             logger.error(f"searching track {query} on service {k.capitalize()}: {str(e)}")
+    #             result_responses[k] = None
+
+    #     return {"services_data": result_responses}
     
-    def user_search_request_track(self, query, filter_srvc):
-        """
-        Делает поиск по платформам из полученных из ссылки данных
+    # def user_search_request_album(self, query, filter_srvc):
+    #     """
+    #     Делает поиск по платформам из полученных из ссылки данных
         
-        Параметры:
-            url (str): Ссылка на альбом в одной из платформ (youtube, deezer не поддерживаются)
+    #     Параметры:
+    #         url (str): Ссылка на альбом в одной из платформ (youtube, deezer не поддерживаются)
         
-        Возвращает:
-            dict: Словарь с найденными ссылками на различные платформы
-        """
+    #     Возвращает:
+    #         dict: Словарь с найденными ссылками на различные платформы
+    #     """
         
-        result_responses = {}
-        for k, v in self.handlers.items():
-            if not filter_srvc[k]:
-                continue
-            try:
-                result = v.search_track(query, None, None)
-                if result is None:
-                    logger.warning(f"not found track {query} on service {k.capitalize()}")
-                result_responses[k] = result
-            except Exception as e:
-                logger.error(f"searching track {query} on service {k.capitalize()}: {str(e)}")
-                result_responses[k] = None
+    #     result_responses = {}
+    #     for k, v in self.handlers.items():
+    #         if not filter_srvc[k]:
+    #             continue
+    #         try:
+    #             result = v.search_album(None, query, None)
+    #             if result is None:
+    #                 logger.warning(f"not found track {query} on service {k.capitalize()}")
+    #             result_responses[k] = result
+    #         except Exception as e:
+    #             logger.error(f"searching track {query} on service {k.capitalize()}: {str(e)}")
+    #             result_responses[k] = None
 
-        return {"services_data": result_responses}
-    
-    def user_search_request_album(self, query, filter_srvc):
-        """
-        Делает поиск по платформам из полученных из ссылки данных
-        
-        Параметры:
-            url (str): Ссылка на альбом в одной из платформ (youtube, deezer не поддерживаются)
-        
-        Возвращает:
-            dict: Словарь с найденными ссылками на различные платформы
-        """
-        
-        result_responses = {}
-        for k, v in self.handlers.items():
-            if not filter_srvc[k]:
-                continue
-            try:
-                result = v.search_album(None, query, None)
-                if result is None:
-                    logger.warning(f"not found track {query} on service {k.capitalize()}")
-                result_responses[k] = result
-            except Exception as e:
-                logger.error(f"searching track {query} on service {k.capitalize()}: {str(e)}")
-                result_responses[k] = None
+    #     return {"services_data": result_responses}
 
-        return {"services_data": result_responses}
-
-    def mf_track_by_url(self, url: str, filter_srvc):
+    def mf_by_url(self, url: str, filter_srvc):
         try:
 
             services = [k for k, v in filter_srvc.items()]
 
-            result = self.mf_handler.get_on_services_track(url, services)
+            result = self.mf_handler.get_on_services(url, services, filter_srvc)
 
             return result
 
@@ -213,19 +292,6 @@ class MultiPlatformHandler:
             logger.error(f"MF error: {str(e)}")
             raise e
 
-
-    def mf_album_by_url(self, url: str, filter_srvc):
-        try:
-
-            services = [k for k, v in filter_srvc.items()]
-
-            result = self.mf_handler.get_on_services_album(url, services)
-
-            return result
-
-        except Exception as e:
-            logger.error(f"MF error: {str(e)}")
-            raise e
 
 def get_domain_from_url_basic(url):
     parsed_url = urlparse(url)

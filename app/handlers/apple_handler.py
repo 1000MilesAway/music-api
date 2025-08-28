@@ -192,7 +192,7 @@ class AppleHandler(MusicHandler):
             raise HTTPException(status_code=503, detail=f"Error parsing Apple search result: {e}")
 
     def _parse_search_tracks(self, data, artists, title, album, ):
-        tracks = data["results"]["songs"].get("data", [])
+        tracks = data["results"].get("songs", {}).get("data", [])
         if not tracks:
             return None
 
@@ -228,7 +228,7 @@ class AppleHandler(MusicHandler):
             }
     
     def _parse_search_albums(self, data, artists, album, album_type):
-        albums = data["results"]["albums"].get("data", [])
+        albums = data["results"].get("albums", {}).get("data", [])
         if not albums:
             return None
 

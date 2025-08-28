@@ -182,8 +182,8 @@ def find_albums(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
 
     user_url = data.url
     filter_srvc = get_enabled_services_user(user.enabled_services)
-    # result = mph.search_album_on_platforms(user_url, filter_srvc)
-    result = mph.mf_album_by_url(user_url, filter_srvc)
+    result = mph.search_on_platforms(user_url, filter_srvc, "album")
+    # result = mph.mf_album_by_url(user_url, filter_srvc)
     
     links_found = {platform: info['url'] if info else None for platform, info in result["services_data"].items()}
     crud.create_log(user.id, True, user_url, "album", )
@@ -214,7 +214,7 @@ def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
     user_url = data.url
     filter_srvc = get_enabled_services_user(user.enabled_services)
 
-    result = mph.search_track_on_platforms(user_url, filter_srvc) ## Свой поиск
+    result = mph.search_on_platforms(user_url, filter_srvc, "track") ## Свой поиск
     # result = mph.mf_track_by_url(user_url, filter_srvc) ## MusicFetch поиск
     
     links_found = {platform: info['url'] if info else None for platform, info in result["services_data"].items()}
@@ -246,7 +246,7 @@ def find_tracks_custom(data: FindTrack, crud: CRUD = Depends(get_crud)): #token:
     user_url = data.url
     # system_services = crud.get_enabled_services()
     filter_srvc = get_enabled_services_user(user.enabled_services)
-    result = mph.user_search_request_album(user_url, filter_srvc)
+    result = mph.user_search_query(user_url, filter_srvc)
     # result = mph.user_search_request_track(user_url, filter_srvc)
 
     if user.sub_id == 1:
