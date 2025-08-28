@@ -233,7 +233,8 @@ class SpotifyHandler(MusicHandler):
 
 
             # Check if artist name matches (case insensitive)
-            score += self._match_artists(t['artists'], artists)
+            if artists:
+                score += self._match_artists(t['artists'], artists)
 
             # If album was provided, check for album match
             if album in t['name'].lower():

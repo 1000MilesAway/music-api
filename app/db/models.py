@@ -110,7 +110,7 @@ class SearchQueries(Base):
     search_time = Column(DateTime, default=datetime.now, onupdate=datetime.now)
     url = Column(String(100))
     media_type = Column(String(20))
-    links_found = Column(String(512))
+    success = Column(Boolean)
 
     users = relationship("User")
 

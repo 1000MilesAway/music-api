@@ -79,7 +79,10 @@ class YandexHandler(MusicHandler):
             str: URL трека или None, если не удалось найти
         """
         # query = f"{album} {' '.join(artists)}"
-        query = f"{album} {artists[0]}"
+        if artists:
+            query = f"{album} {artists[0]}"
+        else:
+            query = album
         try:
             search_result = self.client.search(query, type_="album", playlist_in_best=False)
         except Exception as e:

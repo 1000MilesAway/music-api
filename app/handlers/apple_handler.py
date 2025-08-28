@@ -236,9 +236,10 @@ class AppleHandler(MusicHandler):
             t=t["attributes"]
             score = 0
 
-            for artist in artists:
-                if re.sub(r'[\.]', '', artist.lower()) in re.sub(r'[\.]', '', t["artistName"].lower()): 
-                    score += 1
+            if artists:
+                for artist in artists:
+                    if re.sub(r'[\.]', '', artist.lower()) in re.sub(r'[\.]', '', t["artistName"].lower()): 
+                        score += 1
         
             if album in t["name"]:
                 score += 1

@@ -148,7 +148,7 @@ class MultiPlatformHandler:
 
         return {"services_data": result_responses, "track_data": track_data}
     
-    def user_search_request(self, query, filter_srvc):
+    def user_search_request_track(self, query, filter_srvc):
         """
         Делает поиск по платформам из полученных из ссылки данных
         
@@ -174,6 +174,31 @@ class MultiPlatformHandler:
 
         return {"services_data": result_responses}
     
+    def user_search_request_album(self, query, filter_srvc):
+        """
+        Делает поиск по платформам из полученных из ссылки данных
+        
+        Параметры:
+            url (str): Ссылка на альбом в одной из платформ (youtube, deezer не поддерживаются)
+        
+        Возвращает:
+            dict: Словарь с найденными ссылками на различные платформы
+        """
+        
+        result_responses = {}
+        for k, v in self.handlers.items():
+            if not filter_srvc[k]:
+                continue
+            try:
+                result = v.search_album(None, query, None)
+                if result is None:
+                    logger.warning(f"not found track {query} on service {k.capitalize()}")
+                result_responses[k] = result
+            except Exception as e:
+                logger.error(f"searching track {query} on service {k.capitalize()}: {str(e)}")
+                result_responses[k] = None
+
+        return {"services_data": result_responses}
 
     def mf_track_by_url(self, url: str, filter_srvc):
         try:
@@ -181,6 +206,20 @@ class MultiPlatformHandler:
             services = [k for k, v in filter_srvc.items()]
 
             result = self.mf_handler.get_on_services_track(url, services)
+
+            return result
+
+        except Exception as e:
+            logger.error(f"MF error: {str(e)}")
+            raise e
+
+
+    def mf_album_by_url(self, url: str, filter_srvc):
+        try:
+
+            services = [k for k, v in filter_srvc.items()]
+
+            result = self.mf_handler.get_on_services_album(url, services)
 
             return result
 

@@ -279,9 +279,9 @@ class CRUD:
 
     # ---------------------- Log Methods ---------------------------
 
-    def create_log(self, user_id, links_found, url, media_type):
+    def create_log(self, user_id, success, url, media_type):
         try:
-            new_log = SearchQueries(user_id=user_id, links_found=str(links_found), url=url, media_type=media_type)
+            new_log = SearchQueries(user_id=user_id, success=success, url=url, media_type=media_type)
             self.session.add(new_log)
             self.session.commit()
             return new_log
