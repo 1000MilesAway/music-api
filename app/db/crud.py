@@ -281,6 +281,7 @@ class CRUD:
 
     def create_log(self, user_id, success, url, media_type):
         try:
+            url = url.split("?")[0]
             new_log = SearchQueries(user_id=user_id, success=success, url=url, media_type=media_type)
             self.session.add(new_log)
             self.session.commit()

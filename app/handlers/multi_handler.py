@@ -5,6 +5,7 @@ from handlers.youtube_handler import YouTubeHandler
 from handlers.yandex_handler import YandexHandler
 from handlers.apple_handler import AppleHandler
 # from handlers.tidal_handler import TidalHandle
+from handlers.mts_handler import MTSHandler
 
 from handlers.musicfetch_handler import MFHandler
 from urllib.parse import urlparse
@@ -49,6 +50,7 @@ class MultiPlatformHandler:
             "yandex": YandexHandler(),
             "deezer": DeezerHandler(proxies),
             "spotify": SpotifyHandler(SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, proxies),
+            "mts": MTSHandler()
             # "tidal": TidalHandler(proxies)
         }
         self.mf_handler = MFHandler(MF_TOKEN)
@@ -282,9 +284,9 @@ class MultiPlatformHandler:
     def mf_by_url(self, url: str, filter_srvc):
         try:
 
-            services = [k for k, v in filter_srvc.items()]
+            
 
-            result = self.mf_handler.get_on_services(url, services, filter_srvc)
+            result = self.mf_handler.get_on_services(url, filter_srvc)
 
             return result
 

@@ -4,7 +4,7 @@ import requests
 url = "https://api.musicfetch.io/url"
 headers = { 'x-musicfetch-token': '***REMOVED***'}
 payload = {
-    "url": "https://music.apple.com/us/album/earth/1645108648",
+    "url": "https://music.yandex.ru/album/17910927/track/361462",
     "services": "spotify,youtube,appleMusic,soundcloud"
 }
 

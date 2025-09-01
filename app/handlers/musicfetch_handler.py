@@ -12,6 +12,7 @@ aliases_r = {
     "youtubeMusic": "youtube"
 }
 
+not_supported = ["mts", "sber"]
 
 class MFHandler():
     def __init__(self, access_token, proxies=None):
@@ -24,11 +25,12 @@ class MFHandler():
             parsed.append(aliases.get(srvc, srvc))
         return parsed
 
-    def get_on_services(self, user_url, services, filter_srvc):
+    def get_on_services(self, user_url, filter_srvc):
         url = "https://api.musicfetch.io/url"
         headers = { 'x-musicfetch-token': self.access_token}
-
-        services = [aliases.get(srvc, srvc) for srvc in services]
+        for ns in not_supported: filter_srvc.pop(ns, None)
+        # services = [k for k, v in filter_srvc.items()] 
+        services = [aliases.get(srvc, srvc) for srvc, _ in filter_srvc.items()]
         payload = {
             "url": user_url,
             "services": ",".join(services)
