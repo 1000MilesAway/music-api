@@ -38,6 +38,8 @@ class MFHandler():
 
         try:
             response = requests.get(url, headers=headers, params=payload)
+            if response.status_code == 404:
+                return []
             response.raise_for_status()
             data = response.json()
         except Exception as e:

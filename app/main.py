@@ -216,9 +216,11 @@ def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
 
     result = mph.search_on_platforms(user_url, filter_srvc, "track") ## Свой поиск
     # result = mph.mf_track_by_url(user_url, filter_srvc) ## MusicFetch поиск
-    
-    links_found = {platform: info['url'] if info else None for platform, info in result["services_data"].items()}
-    crud.create_log(user.id, True, user_url, "track", )
+    if len(result) > 0:
+        crud.create_log(user.id, True, user_url, "track", )
+    else:
+        crud.create_log(user.id, False, user_url, "track", )
+
     if user.sub_id == 1:
         crud.user_minus_api_uses(user.id)
 

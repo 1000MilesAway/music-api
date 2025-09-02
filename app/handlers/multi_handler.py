@@ -164,11 +164,13 @@ class MultiPlatformHandler:
         domain = get_domain_from_url_basic(url)
 
         handler = None
+        result = None
         for k, v in self.handlers.items():
             if k in domain:
                 handler = self.handlers[k]
                 if k in ["spotify", "apple"]:
-                    return self.mf_by_url(url, filter_srvc)
+                    result = self.mf_by_url(url, filter_srvc)
+                    break
                 else:
                     if type == "track":
                         track_data = handler.get_track_info(url)
@@ -179,17 +181,39 @@ class MultiPlatformHandler:
 
                     for h in ["spotify", "apple"]:
                         if type == "track":
-                            result = self.handlers[h].search_track(track_data["title"], track_data["artists"], track_data["album"])
+                            search_result = self.handlers[h].search_track(track_data["title"], track_data["artists"], track_data["album"])
                         elif type == "album":
-                            result = self.handlers[h].search_album(track_data["artists"], track_data["album"], track_data["type"])
+                            search_result = self.handlers[h].search_album(track_data["artists"], track_data["album"], track_data["type"])
                         else:
                             raise HTTPException(status_code=501, detail="Wrong media type")
-                        if result is not None:
-                            return self.mf_by_url(result["url"], filter_srvc)
+                        if search_result is not None:
+                            result = self.mf_by_url(search_result["url"], filter_srvc)
+                            break
+                    
 
-        else:      
-            return self.mf_by_url(url, filter_srvc)
+        if result is None:
+            result = self.mf_by_url(url, filter_srvc)
+        
+        for ru_h in ["mts"]:
+            if ru_h in url:
+                result["services_data"][ru_h] = {"url": url, "image": None}
+                continue
+            if result:
+                try:
+                    dat = result["track_data"]
+                    search_result = self.handlers[ru_h].search_track(dat["title"], dat["artists"], dat["album"])
+                except Exception as e:
+                    logger.error(f"Error searching on {ru_h}: {str(e)}")
+                if search_result is not None:
+                    result["services_data"][ru_h] = search_result
 
+        return result
+        
+
+
+    def search_non_mf(self, url, filter_srvc):
+        pass
+    
     def user_search_query(self, query, filter_srvc):
         """
         Делает поиск по платформам из полученных из ссылки данных
@@ -287,7 +311,6 @@ class MultiPlatformHandler:
             
 
             result = self.mf_handler.get_on_services(url, filter_srvc)
-
             return result
 
         except Exception as e:
