@@ -195,6 +195,7 @@ class MultiPlatformHandler:
             result = self.mf_by_url(url, filter_srvc)
         
         for ru_h in ["mts"]:
+            if ru_h not in filter_srvc.keys(): continue
             if ru_h in url:
                 result["services_data"][ru_h] = {"url": url, "image": None}
                 continue
@@ -225,29 +226,43 @@ class MultiPlatformHandler:
             dict: Словарь с найденными ссылками на различные платформы
         """
         
-        result_responses = {}
+        result = None
         try:
             for h in ["spotify", "apple"]:
                 try:
-                    result = self.handlers[h].search_album(None, query, None)
+                    album_data = self.handlers[h].search_album(None, query, None)
                 except Exception as e:
                     logger.error(f"searching track {query} on service {h}: {str(e)}")
                     continue
-                if result is not None:
-                    return self.mf_by_url(result["url"], filter_srvc)
+                if album_data is not None:
+                    result = self.mf_by_url(album_data["url"], filter_srvc)
+                    break
                 
             else:
                 for h in ["spotify", "apple"]:
                     try:
-                        result = self.handlers[h].search_track(query, None, None)
+                        track_data = self.handlers[h].search_track(query, None, None)
                     except Exception as e:
                         logger.error(f"searching track {query} on service {h}: {str(e)}")
                         continue
-                    if result is not None:
-                        return self.mf_by_url(result["url"], filter_srvc)
+                    if track_data is not None:
+                        result = self.mf_by_url(track_data["url"], filter_srvc)
+                        break
                 else:
                     return None
 
+            for ru_h in ["mts"]:
+                if ru_h not in filter_srvc.keys(): continue
+                if result:
+                    try:
+                        dat = result["track_data"]
+                        search_result = self.handlers[ru_h].search_track(dat["title"], dat["artists"], dat["album"])
+                    except Exception as e:
+                        logger.error(f"Error searching on {ru_h}: {str(e)}")
+                    if search_result is not None:
+                        result["services_data"][ru_h] = search_result
+
+            return result
         except Exception as e:
             logger.error(f"Unexpected error in user query search: {str(e)}")
             return {}
