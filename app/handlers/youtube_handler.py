@@ -34,13 +34,17 @@ class YouTubeHandler(MusicHandler):
         """
         try:
             # Извлекаем videoId из URL
+            # if "youtu.be" in track_url:
+            #     track_url = track_url.replace("youtu.be", "youtube.com")
             parsed_url = urlparse(track_url)
-            if 'youtube.com' not in parsed_url.netloc:
-                return None
+            # if 'youtube.com'  not in parsed_url.netloc:
+            #     return None
                 
             video_id = parse_qs(parsed_url.query).get('v', [None])[0]
             if not video_id:
-                return None
+                video_id = parse_qs(parsed_url.query).get('si', [None])[0]
+                if not video_id:
+                    raise HTTPException(404)
             
             # Получаем информацию о треке
             track_info = self.client.get_song(video_id)

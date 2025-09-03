@@ -172,12 +172,14 @@ class MultiPlatformHandler:
                     result = self.mf_by_url(url, filter_srvc)
                     break
                 else:
-                    if type == "track":
-                        track_data = handler.get_track_info(url)
-                    elif type == "album":
-                        track_data = handler.get_album_info(url)
-                    else:
-                        raise HTTPException(status_code=501, detail="Wrong media type")
+                    try:
+                        if type == "track":
+                            track_data = handler.get_track_info(url)
+                        elif type == "album":
+                            track_data = handler.get_album_info(url)
+                    except Exception as e:
+                        logger.warning(f"Not found {url} on {k}")
+                        break
 
                     for h in ["spotify", "apple"]:
                         if type == "track":
@@ -205,6 +207,7 @@ class MultiPlatformHandler:
                         search_result = self.handlers[ru_h].search_track(dat["title"], dat["artists"], dat["album"])
                     except Exception as e:
                         logger.error(f"Error searching on {ru_h}: {str(e)}")
+                        break
                     if search_result is not None:
                         result["services_data"][ru_h] = search_result
 
@@ -335,6 +338,8 @@ class MultiPlatformHandler:
 
 def get_domain_from_url_basic(url):
     parsed_url = urlparse(url)
+    if parsed_url.netloc == "youtu.be":
+        return "youtube"
     return parsed_url.netloc
 
 
