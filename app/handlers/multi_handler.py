@@ -195,18 +195,18 @@ class MultiPlatformHandler:
             result = self.mf_by_url(url, filter_srvc)
         
         for ru_h in ["mts"]:
-            if ru_h not in filter_srvc.keys(): continue
-            if ru_h in url:
-                result["services_data"][ru_h] = {"url": url, "image": None}
-                continue
-            if result:
-                try:
-                    dat = result["track_data"]
-                    search_result = self.handlers[ru_h].search_track(dat["title"], dat["artists"], dat["album"])
-                except Exception as e:
-                    logger.error(f"Error searching on {ru_h}: {str(e)}")
-                if search_result is not None:
-                    result["services_data"][ru_h] = search_result
+            if ru_h in filter_srvc.keys():
+                if ru_h in url:
+                    result["services_data"][ru_h] = {"url": url, "image": None}
+                    continue
+                if result:
+                    try:
+                        dat = result["track_data"]
+                        search_result = self.handlers[ru_h].search_track(dat["title"], dat["artists"], dat["album"])
+                    except Exception as e:
+                        logger.error(f"Error searching on {ru_h}: {str(e)}")
+                    if search_result is not None:
+                        result["services_data"][ru_h] = search_result
 
         return result
         
@@ -325,7 +325,7 @@ class MultiPlatformHandler:
 
             
 
-            result = self.mf_handler.get_on_services(url, filter_srvc)
+            result = self.mf_handler.get_on_services(url, filter_srvc.copy())
             return result
 
         except Exception as e:
