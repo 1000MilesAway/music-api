@@ -58,7 +58,7 @@ class MFHandler():
         if tracks is None:
             return []
         
-        track_data = {
+        media_data = {
             "title": tracks["name"],
             "artists": [x['name'] for x in tracks["artists"]] if  tracks.get("artists") is not None else [],
             "album": tracks["albums"][0]["name"] if tracks.get("albums") is not None else "",
@@ -80,6 +80,6 @@ class MFHandler():
 
         return {
             "services_data": services_data,
-            "track_data": track_data
+            "media_data": media_data
         }
     

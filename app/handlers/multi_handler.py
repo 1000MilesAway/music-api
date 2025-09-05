@@ -203,7 +203,7 @@ class MultiPlatformHandler:
                     continue
                 if result:
                     try:
-                        dat = result["track_data"]
+                        dat = result["media_data"]
                         search_result = self.handlers[ru_h].search_track(dat["title"], dat["artists"], dat["album"])
                         if search_result is not None:
                             result["services_data"][ru_h] = search_result
@@ -259,7 +259,7 @@ class MultiPlatformHandler:
                 if ru_h not in filter_srvc.keys(): continue
                 if result:
                     try:
-                        dat = result["track_data"]
+                        dat = result["media_data"]
                         search_result = self.handlers[ru_h].search_track(dat["title"], dat["artists"], dat["album"])
                         if search_result is not None:
                             result["services_data"][ru_h] = search_result

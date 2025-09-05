@@ -14,7 +14,7 @@ import utils.log_settings
 import logging
 
 import uvicorn
-from uvicorn.config import LOGGING_CONFIG
+from uvicorn.config import LOGGING_CONFIG #НЕ ТРОГАТЬ
 
 from db.models import Service
 from handlers.multi_handler import MultiPlatformHandler
@@ -162,97 +162,83 @@ def get_all_plans(crud: CRUD = Depends(get_crud)):
 
     return crud.get_all_plans()
 
-@app.post("/search/albums", tags=["Music"])
+@app.post("/search/album", tags=["Music"])
 def find_albums(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annotated[str, Depends(oauth2_scheme)], 
-    if 1:
-        if data.user_id:
-            # user_id = data.user_id
-            user = crud.get_user(data.user_id)
-        elif data.tg_id:
-            # user_id = crud.get_user_tg(data.user_id).id
-            user = crud.get_user_tg(data.tg_id)
-        else:
-            raise HTTPException(status_code=403)
-
-        if user is None:
-            raise HTTPException(status_code=403)
-
-        if user.sub_id == 1 and user.api_uses == 0:
-            raise HTTPException(status_code=402, detail=f"User exceed search quota")
+    if data.user_id:
+        user = crud.get_user(data.user_id)
+    elif data.tg_id:
+        user = crud.get_user_tg(data.tg_id)
+    else:
+        raise HTTPException(status_code=403)
+    if user is None:
+        raise HTTPException(status_code=403)
+    if user.sub_id == 1 and user.api_uses == 0:
+        raise HTTPException(status_code=402, detail=f"User exceed search quota")
 
     user_url = data.url
     filter_srvc = get_enabled_services_user(user.enabled_services)
     result = mph.search_on_platforms(user_url, filter_srvc, "album")
-    # result = mph.mf_album_by_url(user_url, filter_srvc)
     
-    links_found = {platform: info['url'] if info else None for platform, info in result["services_data"].items()}
-    crud.create_log(user.id, True, user_url, "album", )
-    if user.sub_id == 1:
-        crud.user_minus_api_uses(user.id)
+    if len(result) > 0:
+        crud.create_log(user.id, True, user_url, "album")
+        if user.sub_id == 1:
+            crud.user_minus_api_uses(user.id)
+    else:
+        crud.create_log(user.id, False, user_url, "album")
+    
 
     return result
 
 
-@app.post("/search/tracks", tags=["Music"])
+@app.post("/search/track", tags=["Music"])
 def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annotated[str, Depends(oauth2_scheme)], 
-    if 1:
-        if data.user_id:
-            # user_id = data.user_id
-            user = crud.get_user(data.user_id)
-        elif data.tg_id:
-            # user_id = crud.get_user_tg(data.user_id).id
-            user = crud.get_user_tg(data.tg_id)
-        else:
-            raise HTTPException(status_code=403)
-
-        if user is None:
-            raise HTTPException(status_code=403)
-
-        if user.sub_id == 1 and user.api_uses == 0:
-            raise HTTPException(status_code=402, detail=f"User exceed search quota")
+    if data.user_id:
+        user = crud.get_user(data.user_id)
+    elif data.tg_id:
+        user = crud.get_user_tg(data.tg_id)
+    else:
+        raise HTTPException(status_code=403)
+    if user is None:
+        raise HTTPException(status_code=403)
+    if user.sub_id == 1 and user.api_uses == 0:
+        raise HTTPException(status_code=402, detail=f"User exceed search quota")
 
     user_url = data.url
     filter_srvc = get_enabled_services_user(user.enabled_services)
+    result = mph.search_on_platforms(user_url, filter_srvc, "track")
 
-    result = mph.search_on_platforms(user_url, filter_srvc, "track") ## Свой поиск
-    # result = mph.mf_track_by_url(user_url, filter_srvc) ## MusicFetch поиск
     if len(result) > 0:
-        crud.create_log(user.id, True, user_url, "track", )
+        crud.create_log(user.id, True, user_url, "track")
+        if user.sub_id == 1:
+            crud.user_minus_api_uses(user.id)
     else:
-        crud.create_log(user.id, False, user_url, "track", )
+        crud.create_log(user.id, False, user_url, "track")
 
-    if user.sub_id == 1:
-        crud.user_minus_api_uses(user.id)
-
-        
     return result
 
 @app.post("/search/custom", tags=["Music"])
 def find_tracks_custom(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annotated[str, Depends(oauth2_scheme)], 
-    if 1:
-        if data.user_id:
-            # user_id = data.user_id
-            user = crud.get_user(data.user_id)
-        elif data.tg_id:
-            # user_id = crud.get_user_tg(data.user_id).id
-            user = crud.get_user_tg(data.tg_id)
-        else:
-            raise HTTPException(status_code=403)
-
-        if user is None:
-            raise HTTPException(status_code=403)
-
-        if user.sub_id == 1 and user.api_uses == 0:
-            raise HTTPException(status_code=402, detail=f"User exceed search quota")
+    if data.user_id:
+        user = crud.get_user(data.user_id)
+    elif data.tg_id:
+        user = crud.get_user_tg(data.tg_id)
+    else:
+        raise HTTPException(status_code=403)
+    if user is None:
+        raise HTTPException(status_code=403)
+    if user.sub_id == 1 and user.api_uses == 0:
+        raise HTTPException(status_code=402, detail=f"User exceed search quota")
 
     user_url = data.url
-    # system_services = crud.get_enabled_services()
     filter_srvc = get_enabled_services_user(user.enabled_services)
     result = mph.user_search_query(user_url, filter_srvc)
-    # result = mph.user_search_request_track(user_url, filter_srvc)
 
-    if user.sub_id == 1:
-        crud.user_minus_api_uses(user.id)
+    if len(result) > 0:
+        crud.create_log(user.id, True, user_url, "query")
+        if user.sub_id == 1:
+            crud.user_minus_api_uses(user.id)
+    else:
+        crud.create_log(user.id, False, user_url, "query")
         
     return result
 
@@ -263,12 +249,9 @@ def get_enabled_services_user(user_services):
         result[srvc.name] = srvc.enabled
     return result
 
-
-
 @app.get("/services/enabled", response_model=List[ServiceBase], tags=["Services"])
 def get_enabled_services(crud: CRUD = Depends(get_crud)):
     return crud.get_enabled_services()
-
 
 @app.get("/info/daily", tags=["Search"])
 def get_log(crud: CRUD = Depends(get_crud)):
@@ -289,6 +272,7 @@ def delete_payment(payment_id: int, crud: CRUD = Depends(get_crud)):
 app.include_router(user_router)
 app.include_router(tg_user_router)
 app.include_router(payment_router)
+
 # Запуск приложения
 if __name__ == "__main__":
     # user_url = "https://music.yandex.ru/album/385258/track/3581309"
