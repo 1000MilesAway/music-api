@@ -77,6 +77,10 @@ class MFHandler():
             } 
 
         services_data = {k: services_data[k] for k in filter_srvc if k in services_data}
+        for k in filter_srvc:
+            if services_data.get(k, None) is None:
+                services_data[k] = None
+
 
         return {
             "services_data": services_data,

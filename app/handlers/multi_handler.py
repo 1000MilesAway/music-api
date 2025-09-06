@@ -193,7 +193,7 @@ class MultiPlatformHandler:
                             break
                     
 
-        if result is None:
+        if result is None and not k in ["mts"]:
             result = self.mf_by_url(url, filter_srvc)
         
         for ru_h in ["mts"]:
@@ -263,6 +263,8 @@ class MultiPlatformHandler:
                         search_result = self.handlers[ru_h].search_track(dat["title"], dat["artists"], dat["album"])
                         if search_result is not None:
                             result["services_data"][ru_h] = search_result
+                        else:
+                            result["services_data"][ru_h] = None
                     except Exception as e:
                         logger.error(f"Error searching on {ru_h}: {str(e)}")
                     
