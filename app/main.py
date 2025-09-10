@@ -91,6 +91,7 @@ class UserTgCreate(BaseModel):
     tg_id: int
     username: Optional[str] = None
     lang: str
+    ref_id: int
 
 class UserUpdate(BaseModel):
     username: Optional[str] = None

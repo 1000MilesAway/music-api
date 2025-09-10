@@ -4,8 +4,8 @@ import requests
 url = "https://api.musicfetch.io/url"
 headers = { 'x-musicfetch-token': '***REMOVED***'}
 payload = {
-    "url": "https://music.yandex.ru/album/17910927/track/361462",
-    "services": "spotify,youtube,appleMusic,soundcloud"
+    "url": "https://shazam.com/track/822134930",
+    "services": "spotify,youtube,appleMusic,soundcloud,shazam"
 }
 
 response = requests.get(url, headers=headers, params=payload)

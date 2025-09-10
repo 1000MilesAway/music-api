@@ -95,6 +95,7 @@ class User(Base):
     # enabled_services = Column(ARRAY(Integer), default=[1,2,3,4,5,6])
     # Связи
     payments = relationship("Payment")
+    # ref_ref = relationship("User", foreign_keys=[ref_id])
     role_ref = relationship("Role", back_populates="users", foreign_keys=[role_id])
     sub_ref = relationship("Sub", back_populates="users", foreign_keys=[sub_id])
     enabled_services = relationship("Service", secondary="user_services", backref="users")

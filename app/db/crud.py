@@ -29,6 +29,7 @@ class CRUD:
     
     def create_user(self, user_data: dict):
         try:
+            ref_id = user_data.pop('ref_id', None)
             new_user = User(**user_data)
             self.session.add(new_user)
 
@@ -41,6 +42,11 @@ class CRUD:
                 # Вставляем запись в таблицу связей
                 stmt = UserServices(user_id=new_user.id, service_id=service_id)
                 self.session.add(stmt)
+            # self.session.commit()
+
+            if ref_id:
+                reffer = self.get_user_tg(ref_id)
+                new_user.ref_id = reffer.id
 
             self.session.commit()
             return new_user

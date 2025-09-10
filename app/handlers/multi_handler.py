@@ -193,7 +193,7 @@ class MultiPlatformHandler:
                             break
                     
 
-        if result is None and not k in ["mts"]:
+        if result is None: # and not k in ["mts"]
             result = self.mf_by_url(url, filter_srvc)
         
         for ru_h in ["mts"]:
