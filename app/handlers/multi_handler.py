@@ -196,7 +196,7 @@ class MultiPlatformHandler:
         if result is None: # and not k in ["mts"]
             result = self.mf_by_url(url, filter_srvc)
         
-        for ru_h in ["mts"]:
+        for ru_h in ["mts", "yandex"]:
             if ru_h in filter_srvc.keys():
                 if ru_h in url:
                     result["services_data"][ru_h] = {"url": url, "image": None}

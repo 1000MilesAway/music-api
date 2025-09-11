@@ -12,7 +12,7 @@ aliases_r = {
     "youtubeMusic": "youtube"
 }
 
-not_supported = ["mts", "sber"]
+not_supported = ["mts", "sber", "yandex"]
 
 class MFHandler():
     def __init__(self, access_token, proxies=None):

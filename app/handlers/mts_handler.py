@@ -136,14 +136,14 @@ class MTSHandler(MusicHandler):
             resp.raise_for_status()
             data = resp.json()    
         except Exception as e:
-            raise HTTPException(status_code=502, detail=f"Error searching spotify track: {e}")
+            raise HTTPException(status_code=502, detail=f"Error searching mts track: {e}")
         
         try:
             return self._parse_search_track(data, artists, title, album)
 
 
         except Exception as e:
-            raise HTTPException(status_code=503, detail=f"Error parsing spotify search result: {e}")
+            raise HTTPException(status_code=503, detail=f"Error parsing mts search result: {e}")
         
 
     def search_album(self, title: str, artists: str, album: str):
@@ -179,14 +179,14 @@ class MTSHandler(MusicHandler):
             resp.raise_for_status()
             data = resp.json()    
         except Exception as e:
-            raise HTTPException(status_code=502, detail=f"Error searching spotify track: {e}")
+            raise HTTPException(status_code=502, detail=f"Error searching mts track: {e}")
         
         try:
             return self._parse_search_track(data, artists, title, album)
 
 
         except Exception as e:
-            raise HTTPException(status_code=503, detail=f"Error parsing spotify search result: {e}")
+            raise HTTPException(status_code=503, detail=f"Error parsing mts search result: {e}")
         
 
 
