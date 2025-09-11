@@ -109,7 +109,7 @@ class SearchQueries(Base):
     user_id = Column(Integer, ForeignKey('users.id', ondelete="CASCADE"), nullable=False)
 
     search_time = Column(DateTime, default=datetime.now, onupdate=datetime.now)
-    url = Column(String(100))
+    url = Column(String(255))
     media_type = Column(String(20))
     success = Column(Boolean)
 
