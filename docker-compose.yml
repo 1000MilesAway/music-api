@@ -33,6 +33,15 @@ services:
       - .env
     build: ./linkulus-bot
     restart: always
+
+  share-service:
+    build: ./share-service
+    container_name: share-service
+    volumes:
+      - ./app:/app
+    environment:
+      - FLASK_ENV=production
+    restart: unless-stopped
     
   grafana:
     image: grafana/grafana:latest
