@@ -1,9 +1,11 @@
-from sqlalchemy import Column, Integer, Float, String, Boolean, DateTime, ForeignKey, Table, create_engine, BigInteger, ARRAY
+from sqlalchemy import Column, Integer, Float, String, Boolean, DateTime, ForeignKey, Table, create_engine, BigInteger, Uuid
 from sqlalchemy.orm import relationship, declarative_base
 from datetime import datetime
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from typing import List
+
+import uuid
 
 Base = declarative_base()
 
@@ -51,7 +53,7 @@ class Payment(Base):
     __tablename__ = 'payments'
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    user_id = Column(Integer, ForeignKey('users.id'))
+    user_id = Column(Integer, ForeignKey('users.id', ondelete="CASCADE"), nullable=False)
     plan_id = Column(Integer, ForeignKey('plans.id'))
     value = Column(Integer)
     currency = Column(String(5)) # RUB, USD...
@@ -115,6 +117,16 @@ class SearchQueries(Base):
 
     users = relationship("User")
 
+class ShareLinks(Base):
+    __tablename__ = 'share_urls'
+    
+    id = Column(Uuid(), primary_key=True, default=uuid.uuid4)
+    user_id = Column(Integer, ForeignKey('users.id', ondelete="CASCADE"), nullable=False)
+    created_at = Column(DateTime, default=datetime.now)
+    
+    urls = Column(String(9999))
+    
+    
 if __name__ == "__main__":
     engine = create_engine("sqlite:///myfile.db")
     Base.metadata.create_all(engine)

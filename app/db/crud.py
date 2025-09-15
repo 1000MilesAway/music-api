@@ -1,11 +1,12 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload
 from sqlalchemy import func
-from db.models import  User, Role, Sub, Plan, Payment, SearchQueries, Service, UserServices
+from db.models import  User, Role, Sub, Plan, Payment, SearchQueries, Service, UserServices, ShareLinks
 from db.database import get_db
 from datetime import datetime, timedelta
 
 import logging
+import json
 
 logger = logging.getLogger(__name__)
 
@@ -359,6 +360,26 @@ class CRUD:
             logger.error(f"Error creating payment: {str(e)}")
             return None
 
+    def create_share_urls(self, user_id: int, urls: dict):
+        try:
+            new_payment = ShareLinks(user_id=user_id, urls=json.dumps(urls))
+            self.session.add(new_payment)
+            self.session.commit()
+            return new_payment
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            logger.error(f"Error creating share links: {str(e)}")
+            return None
+    
+    def get_share_urls(self, urls_uuid: str):
+        try:
+            import uuid
+            return self.session.query(ShareLinks).filter(ShareLinks.id == uuid.UUID(urls_uuid)).first()
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            logger.error(f"Error getting share links: {str(e)}")
+            return None 
+        
     def close(self):
         self.session.close()
 

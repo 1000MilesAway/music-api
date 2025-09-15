@@ -114,15 +114,33 @@ class FindTrack(BaseModel):
 class Payments(BaseModel):
     user_id: int
     plan_id: int
+    
+class ShareCreate(BaseModel):
+    user_id: int
+    urls: dict
+    
+class Share(BaseModel):
+    uid: str
 
 user_router = APIRouter(prefix="/users", tags=["Users"])
 tg_user_router = APIRouter(prefix="/tg/users", tags=["Users"])
 payment_router = APIRouter(prefix="/payment", tags=["Payment"])
+share_router = APIRouter(prefix="/share", tags=["Share"])
 
 # Health check endpoint
 @app.get("/health")
 async def health_check():
     return {"status": "ok", "message": "API is running"}
+
+@share_router.post("/create", tags=["Share"])
+def create_share_urls(data: ShareCreate, crud: CRUD = Depends(get_crud)):
+    urls = crud.create_share_urls(data.user_id, data.urls)
+    return urls
+
+@share_router.get("/get", tags=["Share"])
+def get_share_urls(data: Share, crud: CRUD = Depends(get_crud)):
+    urls = crud.get_share_urls(data.uid)
+    return urls
 
 # ---------------------- Tg user Endpoints ----------------------
 @tg_user_router.post("/", response_model=UserBase, tags=["Users"])
@@ -162,6 +180,33 @@ def update_user_services_tg(user_id: int, data: ServiceBase, crud: CRUD = Depend
 def get_all_plans(crud: CRUD = Depends(get_crud)):
 
     return crud.get_all_plans()
+
+@app.post("/search/audio", tags=["Music"])
+def find_audio(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annotated[str, Depends(oauth2_scheme)], 
+    if data.user_id:
+        user = crud.get_user(data.user_id)
+    elif data.tg_id:
+        user = crud.get_user_tg(data.tg_id)
+    else:
+        raise HTTPException(status_code=403)
+    if user is None:
+        raise HTTPException(status_code=403)
+    if user.sub_id == 1 and user.api_uses == 0:
+        raise HTTPException(status_code=402, detail=f"User exceed search quota")
+
+    user_url = data.url
+    filter_srvc = get_enabled_services_user(user.enabled_services)
+    result = mph.search_on_platforms(user_url, filter_srvc, "track")
+    
+    if len(result) > 0:
+        crud.create_log(user.id, True, user_url, "audio")
+        if user.sub_id == 1:
+            crud.user_minus_api_uses(user.id)
+    else:
+        crud.create_log(user.id, False, user_url, "audio")
+    
+
+    return result
 
 @app.post("/search/album", tags=["Music"])
 def find_albums(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annotated[str, Depends(oauth2_scheme)], 
@@ -258,6 +303,8 @@ def get_enabled_services(crud: CRUD = Depends(get_crud)):
 def get_log(crud: CRUD = Depends(get_crud)):
     return crud.daily_log()
 
+
+
 @payment_router.post("/", tags=["Payments"])
 def create_payment(payment: Payments, crud: CRUD = Depends(get_crud)):
     plan = crud.get_plan_by_id(payment.plan_id)
@@ -273,6 +320,7 @@ def delete_payment(payment_id: int, crud: CRUD = Depends(get_crud)):
 app.include_router(user_router)
 app.include_router(tg_user_router)
 app.include_router(payment_router)
+app.include_router(share_router)
 
 # Запуск приложения
 if __name__ == "__main__":
