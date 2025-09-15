@@ -38,7 +38,7 @@ services:
     build: ./share-service
     container_name: share-service
     volumes:
-      - ./app:/app
+      - ./share-service
     environment:
       - FLASK_ENV=production
     restart: unless-stopped
