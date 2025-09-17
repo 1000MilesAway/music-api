@@ -207,9 +207,8 @@ class MultiPlatformHandler:
                         search_result = self.handlers[ru_h].search_track(dat["title"], dat["artists"], dat["album"])
                         if search_result is not None:
                             result["services_data"][ru_h] = search_result
-                        else: 
-                            result["services_data"][ru_h] = None
                     except Exception as e:
+                        result["services_data"][ru_h] = None
                         logger.error(f"Error searching on {ru_h}: {str(e)}")
                         break
 
