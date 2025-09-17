@@ -13,8 +13,8 @@ else:
     YOOKASSA_ID = os.getenv("YOOKASSA_ID",1123694)
     YOOKASSA_TOKEN = os.getenv('YOOKASSA_TOKEN', "***REMOVED***")
     
-Configuration.account_id = 1123694
-Configuration.secret_key = "***REMOVED***"
+Configuration.account_id = YOOKASSA_ID
+Configuration.secret_key = YOOKASSA_TOKEN
 
 
 async def poll_payment(user_id, plan, payment, crud):
