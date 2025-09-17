@@ -210,7 +210,6 @@ class MultiPlatformHandler:
                     except Exception as e:
                         result["services_data"][ru_h] = None
                         logger.error(f"Error searching on {ru_h}: {str(e)}")
-                        break
 
 
         return result
