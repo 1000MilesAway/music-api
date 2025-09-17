@@ -3,9 +3,16 @@ import asyncio
 from datetime import datetime, timedelta
 import threading
 from yookassa import Configuration, Payment
+import os
 
-
-
+IS_PROD = os.getenv("IS_PROD", False)
+if IS_PROD:
+    YOOKASSA_ID = os.getenv("YOOKASSA_ID",1158210)
+    YOOKASSA_TOKEN = os.getenv('YOOKASSA_TOKEN', "***REMOVED***")
+else:
+    YOOKASSA_ID = os.getenv("YOOKASSA_ID",1123694)
+    YOOKASSA_TOKEN = os.getenv('YOOKASSA_TOKEN', "***REMOVED***")
+    
 Configuration.account_id = 1123694
 Configuration.secret_key = "***REMOVED***"
 
