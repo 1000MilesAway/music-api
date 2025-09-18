@@ -6,6 +6,7 @@ from db.database import get_db
 from datetime import datetime, timedelta
 
 import logging
+import uuid
 import json
 
 logger = logging.getLogger(__name__)
@@ -360,9 +361,9 @@ class CRUD:
             logger.error(f"Error creating payment: {str(e)}")
             return None
 
-    def create_share_urls(self, user_id: int, urls: dict):
+    def create_share_urls(self, user_id: int, urls: dict, img: str,  expire):
         try:
-            new_payment = ShareLinks(user_id=user_id, urls=json.dumps(urls))
+            new_payment = ShareLinks(user_id=user_id, urls=json.dumps(urls), img=img, expire_at=expire)
             self.session.add(new_payment)
             self.session.commit()
             return new_payment
@@ -373,7 +374,6 @@ class CRUD:
     
     def get_share_urls(self, urls_uuid: str):
         try:
-            import uuid
             return self.session.query(ShareLinks).filter(ShareLinks.id == uuid.UUID(urls_uuid)).first()
         except SQLAlchemyError as e:
             self.session.rollback()

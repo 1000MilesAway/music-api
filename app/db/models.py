@@ -123,8 +123,10 @@ class ShareLinks(Base):
     id = Column(Uuid(), primary_key=True, default=uuid.uuid4)
     user_id = Column(Integer, ForeignKey('users.id', ondelete="CASCADE"), nullable=False)
     created_at = Column(DateTime, default=datetime.now)
+    expire_at = Column(DateTime, default=None)
     
     urls = Column(String(9999))
+    img = Column(String(255))
     
     
 if __name__ == "__main__":

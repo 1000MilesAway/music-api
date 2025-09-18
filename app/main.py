@@ -116,8 +116,10 @@ class Payments(BaseModel):
     plan_id: int
     
 class ShareCreate(BaseModel):
-    user_id: int
+    user_id: Optional[int] = None
+    tg_id: Optional[int] = None
     urls: dict
+    img: str
     
 class Share(BaseModel):
     uid: str
@@ -134,8 +136,21 @@ async def health_check():
 
 @share_router.post("/create", tags=["Share"])
 def create_share_urls(data: ShareCreate, crud: CRUD = Depends(get_crud)):
-    urls = crud.create_share_urls(data.user_id, data.urls)
-    return urls
+    if data.user_id:
+        user = crud.get_user(data.user_id)
+    elif data.tg_id:
+        user = crud.get_user_tg(data.tg_id)
+    else:
+        raise HTTPException(status_code=403)
+    if user is None:
+        raise HTTPException(status_code=403)
+    
+    expire = None
+    if user.sub_id == 1:
+        expire = datetime.now() + datetime.timedelta(days=7)
+    urls = crud.create_share_urls(user.id, data.urls, data.img, expire)
+    link = f"https://chapmanorange.space/share/{str(urls.id)}"
+    return link
 
 @share_router.get("/get", tags=["Share"])
 def get_share_urls(data: Share, crud: CRUD = Depends(get_crud)):
