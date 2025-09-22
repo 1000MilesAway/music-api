@@ -17,7 +17,7 @@ import uvicorn
 from uvicorn.config import LOGGING_CONFIG #НЕ ТРОГАТЬ
 
 from db.models import Service
-from handlers.multi_handler import MultiPlatformHandler
+from multi_handler import MultiPlatformHandler
 
 IS_PROD = os.getenv("IS_PROD", False)
 
@@ -235,17 +235,26 @@ def find_albums(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
         raise HTTPException(status_code=403)
     if user.sub_id == 1 and user.api_uses == 0:
         raise HTTPException(status_code=402, detail=f"User exceed search quota")
+    
+    expire = None
+    if user.sub_id == 1:
+        expire = datetime.now() + timedelta(days=7)
 
     user_url = data.url
     filter_srvc = get_enabled_services_user(user.enabled_services)
     result = mph.search_on_platforms(user_url, filter_srvc, "album")
     
     if len(result) > 0:
-        crud.create_log(user.id, True, user_url, "album")
+        media_data = result["media_data"]
+        title = media_data["title"] + "\n" + media_data["artists"][0]
+        urls = crud.create_log(user.id, user_url, "album", result["services_data"], media_data["image"], title, expire)
+        link = f"https://chapmanorange.space/share/{str(urls.id)}"
+        result["multilink"] = link
+        result["title"] = title
         if user.sub_id == 1:
             crud.user_minus_api_uses(user.id)
-    else:
-        crud.create_log(user.id, False, user_url, "album")
+    # else:
+    #     crud.create_log(user.id, False, user_url, "album")
     
 
     return result
@@ -298,8 +307,8 @@ def find_tracks_custom(data: FindTrack, crud: CRUD = Depends(get_crud)): #token:
         crud.create_log(user.id, True, user_url, "query")
         if user.sub_id == 1:
             crud.user_minus_api_uses(user.id)
-    else:
-        crud.create_log(user.id, False, user_url, "query")
+    # else:
+    #     crud.create_log(user.id, False, user_url, "query")
         
     return result
 

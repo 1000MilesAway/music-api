@@ -104,29 +104,34 @@ class User(Base):
 
     
 
-class SearchQueries(Base):
-    __tablename__ = 'search_log'
+# class SearchQueries(Base):
+#     __tablename__ = 'search_log'
 
-    id = Column(Integer, primary_key=True, nullable=False)
-    user_id = Column(Integer, ForeignKey('users.id', ondelete="CASCADE"), nullable=False)
+#     id = Column(Integer, primary_key=True, nullable=False)
+#     user_id = Column(Integer, ForeignKey('users.id', ondelete="CASCADE"), nullable=False)
 
-    search_time = Column(DateTime, default=datetime.now, onupdate=datetime.now)
-    url = Column(String(255))
-    media_type = Column(String(20))
-    success = Column(Boolean)
+#     search_time = Column(DateTime, default=datetime.now, onupdate=datetime.now)
+#     url = Column(String(255))
+#     media_type = Column(String(20))
+#     success = Column(Boolean)
 
-    users = relationship("User")
+#     users = relationship("User")
 
-class ShareLinks(Base):
-    __tablename__ = 'share_urls'
+class SearchHistory(Base):
+    __tablename__ = 'search_history'
     
     id = Column(Uuid(), primary_key=True, default=uuid.uuid4)
     user_id = Column(Integer, ForeignKey('users.id', ondelete="CASCADE"), nullable=False)
     created_at = Column(DateTime, default=datetime.now)
     expire_at = Column(DateTime, default=None)
     
+    query = Column(String(255))
+    media_type = Column(String(20))
     urls = Column(String(9999))
+    title = Column(String(63))
     img = Column(String(255))
+    
+    accessible = Column(Boolean, default=True)
     
     
 if __name__ == "__main__":

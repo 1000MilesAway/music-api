@@ -1,7 +1,7 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload
 from sqlalchemy import func
-from db.models import  User, Role, Sub, Plan, Payment, SearchQueries, Service, UserServices, ShareLinks
+from db.models import  User, Role, Sub, Plan, Payment, Service, UserServices, SearchHistory
 from db.database import get_db
 from datetime import datetime, timedelta
 
@@ -287,10 +287,17 @@ class CRUD:
 
     # ---------------------- Log Methods ---------------------------
 
-    def create_log(self, user_id, success, url, media_type):
+    def create_log(self, user_id, query, media_type, urls: dict, img: str, title: str, expire, accessible=True):
         try:
-            url = url.split("?")[0]
-            new_log = SearchQueries(user_id=user_id, success=success, url=url, media_type=media_type)
+            query = query.split("?")[0]
+            new_log = SearchHistory(user_id=user_id, 
+                                    query=query, 
+                                    media_type=media_type, 
+                                    urls=json.dumps(urls), 
+                                    img=img, 
+                                    title=title,
+                                    expire_at=expire,
+                                    accessible=accessible)
             self.session.add(new_log)
             self.session.commit()
             return new_log
@@ -298,16 +305,25 @@ class CRUD:
             self.session.rollback()
             logger.error(f"Error logging to db: {str(e)}")
             return None
-        
-    def daily_log(self):
+
+    def get_share_urls(self, urls_uuid: str):
         try:
-            day_ago = datetime.now() - timedelta(days=1)
-            new_log = self.session.query(SearchQueries).filter(SearchQueries.search_time >= day_ago).all()
-            return new_log
+            return self.session.query(SearchHistory).filter(SearchHistory.id == uuid.UUID(urls_uuid)).first()
         except SQLAlchemyError as e:
             self.session.rollback()
-            logger.error(f"Error getting loggs: {str(e)}")
-            return None
+            logger.error(f"Error getting share links: {str(e)}")
+            return None 
+        
+        
+    # def daily_log(self):
+    #     try:
+    #         day_ago = datetime.now() - timedelta(days=1)
+    #         new_log = self.session.query(SearchQueries).filter(SearchQueries.search_time >= day_ago).all()
+    #         return new_log
+    #     except SQLAlchemyError as e:
+    #         self.session.rollback()
+    #         logger.error(f"Error getting loggs: {str(e)}")
+    #         return None
     # ---------------------- Advanced Methods ----------------------
     def is_search_available(self, user_id: int):
         try:
@@ -372,14 +388,7 @@ class CRUD:
             logger.error(f"Error creating share links: {str(e)}")
             return None
     
-    def get_share_urls(self, urls_uuid: str):
-        try:
-            return self.session.query(ShareLinks).filter(ShareLinks.id == uuid.UUID(urls_uuid)).first()
-        except SQLAlchemyError as e:
-            self.session.rollback()
-            logger.error(f"Error getting share links: {str(e)}")
-            return None 
-        
+
     def close(self):
         self.session.close()
 
