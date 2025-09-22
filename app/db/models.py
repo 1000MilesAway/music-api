@@ -128,7 +128,7 @@ class SearchHistory(Base):
     query = Column(String(255))
     media_type = Column(String(20))
     urls = Column(String(9999))
-    title = Column(String(63))
+    title = Column(String(100))
     img = Column(String(255))
     
     accessible = Column(Boolean, default=True)
