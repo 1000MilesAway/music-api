@@ -124,6 +124,10 @@ class ShareCreate(BaseModel):
 class Share(BaseModel):
     uid: str
 
+class Lang(BaseModel):
+    lang: str
+    
+    
 user_router = APIRouter(prefix="/users", tags=["Users"])
 tg_user_router = APIRouter(prefix="/tg/users", tags=["Users"])
 payment_router = APIRouter(prefix="/payment", tags=["Payment"])
@@ -190,6 +194,14 @@ def update_user_services_tg(user_id: int, data: ServiceBase, crud: CRUD = Depend
     db_user = crud.get_user_tg(user_id)
     db_user = crud.delete_service_user(db_user.id, data.id)
     return db_user
+
+@tg_user_router.post("/lang/{user_id}",  tags=["Users"])
+def update_user_services_tg(user_id: int, data: Lang, crud: CRUD = Depends(get_crud)):
+    db_user = crud.update_user_tg(user_id, data.dict(exclude_unset=True))
+    if db_user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    return db_user
+
 
 @app.get("/plans", tags=["Plans"])
 def get_all_plans(crud: CRUD = Depends(get_crud)):
