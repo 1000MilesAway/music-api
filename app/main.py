@@ -133,6 +133,8 @@ tg_user_router = APIRouter(prefix="/tg/users", tags=["Users"])
 payment_router = APIRouter(prefix="/payment", tags=["Payment"])
 share_router = APIRouter(prefix="/share", tags=["Share"])
 
+DOMAIN = "linkulus.com"
+
 # Health check endpoint
 @app.get("/health")
 async def health_check():
@@ -153,7 +155,7 @@ def create_share_urls(data: ShareCreate, crud: CRUD = Depends(get_crud)):
     if user.sub_id == 1:
         expire = datetime.now() + datetime.timedelta(days=7)
     urls = crud.create_share_urls(user.id, data.urls, data.img, expire)
-    link = f"https://chapmanorange.space/share/{str(urls.id)}"
+    link = f"https://{DOMAIN}/share/{str(urls.id)}"
     return link
 
 @share_router.get("/get", tags=["Share"])
@@ -260,7 +262,7 @@ def find_albums(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
         media_data = result["media_data"]
         title = media_data["title"] + "\n" + media_data["artists"][0]
         urls = crud.create_log(user.id, user_url, "album", result["services_data"], media_data["image"], title, expire)
-        link = f"https://chapmanorange.space/share/{str(urls.id)}"
+        link = f"https://{DOMAIN}/share/{str(urls.id)}"
         result["multilink"] = link
         result["title"] = title
         if user.sub_id == 1:
@@ -297,7 +299,7 @@ def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
         media_data = result["media_data"]
         title = media_data["title"] + "\n" + media_data["artists"][0]
         urls = crud.create_log(user.id, user_url, "track", result["services_data"], media_data["image"], title, expire)
-        link = f"https://chapmanorange.space/share/{str(urls.id)}"
+        link = f"https://{DOMAIN}/share/{str(urls.id)}"
         result["multilink"] = link
         result["title"] = title
         if user.sub_id == 1:
@@ -330,7 +332,7 @@ def find_tracks_custom(data: FindTrack, crud: CRUD = Depends(get_crud)): #token:
         media_data = result["media_data"]
         title = media_data["title"] + "\n" + media_data["artists"][0]
         urls = crud.create_log(user.id, user_url, "query", result["services_data"], media_data["image"], title, expire)
-        link = f"https://chapmanorange.space/share/{str(urls.id)}"
+        link = f"https://{DOMAIN}/share/{str(urls.id)}"
         result["multilink"] = link
         result["title"] = title
         if user.sub_id == 1:

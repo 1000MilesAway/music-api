@@ -301,27 +301,28 @@ class MultiPlatformHandler:
             # 1. сначала пробуем альбом
             for h in ["spotify", "apple"]:
                 try:
-                    album_data = self.handlers[h].search_album(None, query, None)
+                    track_data = self.handlers[h].search_track(query, None, None)
                 except Exception as e:
-                    logger.error(f"Searching album '{query}' on {h}: {str(e)}")
+                    logger.error(f"Searching track '{query}' on {h}: {str(e)}")
                     continue
-                if album_data and album_data.get("url"):
-                    candidate_url = album_data["url"]
-                    media_type = "album"
+                if track_data and track_data.get("url"):
+                    candidate_url = track_data["url"]
+                    media_type = "track"
                     break
 
             # 2. если альбомов нет — пробуем трек
             if not candidate_url:
                 for h in ["spotify", "apple"]:
                     try:
-                        track_data = self.handlers[h].search_track(query, None, None)
+                        album_data = self.handlers[h].search_album(None, query, None)
                     except Exception as e:
-                        logger.error(f"Searching track '{query}' on {h}: {str(e)}")
+                        logger.error(f"Searching album '{query}' on {h}: {str(e)}")
                         continue
-                    if track_data and track_data.get("url"):
-                        candidate_url = track_data["url"]
-                        media_type = "track"
+                    if album_data and album_data.get("url"):
+                        candidate_url = album_data["url"]
+                        media_type = "album"
                         break
+                
 
             # 3. если вообще ничего не нашли
             if not candidate_url:
