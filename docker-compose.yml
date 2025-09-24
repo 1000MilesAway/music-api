@@ -35,8 +35,12 @@ services:
     restart: always
 
   share-service:
+    env_file:
+      - .env
     build: ./share-service
     container_name: share-service
+    ports:
+      - "5000:5000"
     environment:
       - FLASK_ENV=production
     restart: unless-stopped
