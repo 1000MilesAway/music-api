@@ -51,6 +51,9 @@ services:
     ports:
       - "3000:3000"
     environment:
+      - GF_SERVER_DOMAIN=grafana.linkulus.com
+      - GF_SERVER_ROOT_URL=https://grafana.linkulus.com/
+      - GF_SERVER_SERVE_FROM_SUB_PATH=true
       - GF_SECURITY_ADMIN_PASSWORD=admin  # Смените на свой пароль
       - GF_USERS_ALLOW_SIGN_UP=false
     volumes:
