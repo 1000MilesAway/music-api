@@ -223,7 +223,11 @@ class MultiPlatformHandler:
                 self.handlers[h].search_track if media_type == "track"
                 else self.handlers[h].search_album
             )
-            search_result = search_fn(track_data["title"], track_data["artists"], track_data["album"])
+            if media_type == "track":
+                search_result = search_fn(track_data["title"], track_data["artists"], track_data["album"])
+            elif media_type == "album": 
+                search_result = search_fn(track_data["artists"], track_data["album"], track_data["type"])
+                
             if search_result:
                 return self._search_via_mf(search_result["url"], filter_srvc)
         return None
