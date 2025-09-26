@@ -91,7 +91,7 @@ class UserTgCreate(BaseModel):
     tg_id: int
     username: Optional[str] = None
     lang: str
-    ref_id: int
+    ref_id: Optional[int] = None
 
 class UserUpdate(BaseModel):
     username: Optional[str] = None
@@ -160,8 +160,11 @@ def create_share_urls(data: ShareCreate, crud: CRUD = Depends(get_crud)):
 
 @share_router.get("/get", tags=["Share"])
 def get_share_urls(data: Share, crud: CRUD = Depends(get_crud)):
-    urls = crud.get_share_urls(data.uid)
-    return urls
+    try:
+        urls = crud.get_share_urls(data.uid)
+        return urls
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail="Item not found")
 
 # ---------------------- Tg user Endpoints ----------------------
 @tg_user_router.post("/", response_model=UserBase, tags=["Users"])
