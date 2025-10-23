@@ -121,7 +121,7 @@ class SearchHistory(Base):
     __tablename__ = 'search_history'
     
     id = Column(Uuid(), primary_key=True, default=uuid.uuid4)
-    user_id = Column(Integer, ForeignKey('users.id', ondelete="CASCADE"), nullable=False)
+    user_id = Column(Integer, ForeignKey('users.id', ondelete="CASCADE"))
     created_at = Column(DateTime, default=datetime.now)
     expire_at = Column(DateTime, default=None)
     

@@ -306,6 +306,24 @@ class CRUD:
             logger.error(f"Error logging to db: {str(e)}")
             return None
 
+    def create_log_no_user(self, query, media_type, urls: dict, img: str, title: str, expire, accessible=True):
+        try:
+            query = query.split("?")[0]
+            new_log = SearchHistory(query=query, 
+                                    media_type=media_type, 
+                                    urls=json.dumps(urls), 
+                                    img=img, 
+                                    title=title,
+                                    expire_at=expire,
+                                    accessible=accessible)
+            self.session.add(new_log)
+            self.session.commit()
+            return new_log
+        except SQLAlchemyError as e:
+            self.session.rollback()
+            logger.error(f"Error logging to db: {str(e)}")
+            return None
+
     def get_share_urls(self, urls_uuid: str):
         try:
             return self.session.query(SearchHistory).filter(SearchHistory.id == uuid.UUID(urls_uuid)).first()

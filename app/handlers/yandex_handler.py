@@ -15,7 +15,19 @@ class YandexHandler(MusicHandler):
     def __init__(self, proxies=None):
         self.proxies = proxies
         self.client = Client(TOKEN, request=Request(proxy_url=self.proxies)).init()
-        
+    
+    
+    def get_media_info(self, url: str):
+        try:
+            media_type = urlparse(url).path.split('/')[-2]
+            if media_type == "track":
+                return media_type, self.get_track_info(url)
+            elif media_type == "album":
+                return media_type, self.get_album_info(url)
+            else:
+                raise Exception("Unknown media type")
+        except Exception as e:
+            raise HTTPException(status_code=501, detail=f"Error getting deezer track: {e}")
 
     def get_track_info(self, track_url: str):
         """

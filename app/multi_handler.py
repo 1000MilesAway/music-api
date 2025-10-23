@@ -210,10 +210,10 @@ class MultiPlatformHandler:
         1. получаем метаданные у платформы
         2. ищем на spotify/apple
         3. если нашли → снова в MF
-        """
-        get_info = handler.get_track_info if media_type == "track" else handler.get_album_info
+        """            
+
         try:
-            track_data = get_info(url)
+            media_type, track_data = handler.get_media_info(url) # if media_type == "track" else 
         except Exception as e:
             logger.warning(f"Not found {url} on {handler_key}: {e}")
             return None
@@ -229,7 +229,7 @@ class MultiPlatformHandler:
                 search_result = search_fn(track_data["artists"], track_data["album"], track_data["type"])
                 
             if search_result:
-                return self._search_via_mf(search_result["url"], filter_srvc)
+                return media_type, self._search_via_mf(search_result["url"], filter_srvc)
         return None
 
     def _search_missing_platforms(self, result: dict, url: str, filter_srvc: dict, media_type="track"):
@@ -281,14 +281,14 @@ class MultiPlatformHandler:
         if handler_key in ["spotify", "apple"]:
             result = self._search_via_mf(url, filter_srvc)
         elif handler:
-            result = self._search_with_fallback(handler_key, handler, url, filter_srvc, media_type)
+            media_type, result = self._search_with_fallback(handler_key, handler, url, filter_srvc, media_type)
 
         # если ничего не нашли, пробуем MF напрямую
         if result is None:
             result = self._search_via_mf(url, filter_srvc)
 
         # добавляем поиск по ru-платформам
-        result = self._search_missing_platforms(result, url, filter_srvc)
+        result = self._search_missing_platforms(result, url, filter_srvc, media_type)
         return result
 
     def user_search_query(self, query: str, filter_srvc: dict, media_type="track") -> dict:
