@@ -352,6 +352,8 @@ def find_tracks_custom(data: FindTrack, crud: CRUD = Depends(get_crud)): #token:
         
     return result
 
+FRONT_FILTER = {'apple': True, 'youtube': True, 'yandex': True, 'deezer': True, 'spotify': True, 'amazon': True, 'soundcloud': True, 'tidal': True, 'bandcamp': True, 'shazam': True}
+
 @app.post("/search/front", tags=["Music"])
 def find_tracks_custom(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annotated[str, Depends(oauth2_scheme)], 
 
@@ -360,13 +362,13 @@ def find_tracks_custom(data: FindTrack, crud: CRUD = Depends(get_crud)): #token:
 
 
     user_url = data.url
-    filter_srvc = {'apple': True, 'youtube': True, 'yandex': True, 'deezer': True, 'spotify': True, 'amazon': True}
+    filter_srvc = FRONT_FILTER
     media_type, result = mph.search_on_platforms(user_url, filter_srvc, "track")
 
     if len(result) > 0:
         media_data = result["media_data"]
         title = media_data["title"] + "\n" + media_data["artists"][0]
-        urls = crud.create_log_no_user(user_url, "track", result["services_data"], media_data["image"], title, expire)
+        urls = crud.create_log_no_user(user_url, media_type, result["services_data"], media_data["image"], title, expire)
         link = f"https://{DOMAIN}/share/{str(urls.id)}"
         result["multilink"] = link
         result["title"] = title
@@ -384,7 +386,7 @@ def find_tracks_custom(data: FindTrack, crud: CRUD = Depends(get_crud)): #token:
 
 
     user_url = data.url
-    filter_srvc = {'apple': True, 'youtube': True, 'yandex': True, 'deezer': True, 'spotify': True, 'amazon': True}
+    filter_srvc = FRONT_FILTER
     _, result = mph.user_search_query(user_url, filter_srvc)
 
 
