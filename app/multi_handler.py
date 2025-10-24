@@ -289,7 +289,7 @@ class MultiPlatformHandler:
 
         # добавляем поиск по ru-платформам
         result = self._search_missing_platforms(result, url, filter_srvc, media_type)
-        return result
+        return media_type, result
 
     def user_search_query(self, query: str, filter_srvc: dict, media_type="track") -> dict:
         """
