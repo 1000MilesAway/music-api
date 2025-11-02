@@ -24,27 +24,39 @@ class YouTubeHandler(MusicHandler):
 
     def get_media_info(self, url: str):
         try:
-            media_type = urlparse(url).path.split('/')[-2]
-            if media_type == "track":
-                return media_type, self.get_track_info(url)
-            elif media_type == "album":
-                return media_type, self.get_album_info(url)
-            else:
-                raise Exception("Unknown media type")
+            parsed_url = urlparse(url)
+            media_type = parsed_url.path
+            domain = parsed_url.hostname
+            # if "music" in domain:
+            #     if media_type == "track":
+            #         return media_type, self.get_track_info(url)
+            #     elif media_type == "album":
+            #         # return media_type, self.get_album_info(url)
+            #         return media_type, self.get_track_info(url)
+            #     else:
+            #         raise Exception("Unknown media type")
+            if True:
+                if media_type == "/watch":
+                    return media_type, self.get_track_info(url)
+                elif media_type == "/playlist":
+                    # return media_type, self.get_album_info(url)
+                    return media_type, self.get_track_info(url)
+                else:
+                    raise Exception("Unknown media type")
         except Exception as e:
             raise HTTPException(status_code=501, detail=f"Error getting deezer track: {e}")
         
-    def get_media_info(self, url: str):
-        try:
-            media_type = urlparse(url).path.split('/')[2]
-            if media_type == "/watch":
-                return media_type, self.get_track_info(url)
-            elif media_type == "/playlist":
-                return media_type, self.get_album_info(url)
-            else:
-                raise Exception("Unknown media type")
-        except Exception as e:
-            raise HTTPException(status_code=501, detail=f"Error getting deezer track: {e}")
+    # def get_media_info(self, url: str):
+    #     try:
+    #         media_type = urlparse(url).path.split('/')[2]
+    #         if :
+    #             return media_type, self.get_track_info(url)
+    #         elif :
+    #             return media_type, self.get_album_info(url)
+    #         else:
+    #             raise Exception("Unknown media type")
+    #     except Exception as e:
+    #         raise HTTPException(status_code=501, detail=f"Error getting deezer track: {e}")
 
     def get_track_info(self, track_url: str):
         """

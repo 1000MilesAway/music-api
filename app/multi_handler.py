@@ -278,7 +278,7 @@ class MultiPlatformHandler:
         handler_key, handler = self._get_handler_from_url(url)
         result = None
 
-        if handler_key in ["spotify", "apple"]:
+        if handler_key in ["spotify", "apple", "youtube"]:
             result = self._search_via_mf(url, filter_srvc)
         elif handler:
             media_type, result = self._search_with_fallback(handler_key, handler, url, filter_srvc, media_type)
