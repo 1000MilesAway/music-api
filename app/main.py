@@ -236,7 +236,10 @@ def find_audio(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annotat
     
     if len(result) > 0:
         media_data = result["media_data"]
-        title = media_data["title"] + "\n" + media_data["artists"][0]
+        if len(media_data["artists"]):
+            title = media_data["title"] + "\n" + media_data["artists"][0]
+        else:
+            title = media_data["title"]
         urls = crud.create_log(user.id, user_url, "audio", result["services_data"], media_data["image"], title, expire)
         link = f"https://{DOMAIN}/share/{str(urls.id)}"
         result["multilink"] = link
@@ -270,7 +273,10 @@ def find_albums(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
     
     if len(result) > 0:
         media_data = result["media_data"]
-        title = media_data["title"] + "\n" + media_data["artists"][0]
+        if len(media_data["artists"]):
+            title = media_data["title"] + "\n" + media_data["artists"][0]
+        else:
+            title = media_data["title"]
         urls = crud.create_log(user.id, user_url, media_type, result["services_data"], media_data["image"], title, expire)
         link = f"https://{DOMAIN}/share/{str(urls.id)}"
         result["multilink"] = link
@@ -307,7 +313,10 @@ def find_tracks(data: FindTrack, crud: CRUD = Depends(get_crud)): #token: Annota
 
     if len(result) > 0:
         media_data = result["media_data"]
-        title = media_data["title"] + "\n" + media_data["artists"][0]
+        if len(media_data["artists"]):
+            title = media_data["title"] + "\n" + media_data["artists"][0]
+        else:
+            title = media_data["title"]
         urls = crud.create_log(user.id, user_url, media_type, result["services_data"], media_data["image"], title, expire)
         link = f"https://{DOMAIN}/share/{str(urls.id)}"
         result["multilink"] = link
@@ -340,7 +349,10 @@ def find_tracks_custom(data: FindTrack, crud: CRUD = Depends(get_crud)): #token:
 
     if len(result) > 0:
         media_data = result["media_data"]
-        title = media_data["title"] + "\n" + media_data["artists"][0]
+        if len(media_data["artists"]):
+            title = media_data["title"] + "\n" + media_data["artists"][0]
+        else:
+            title = media_data["title"]
         urls = crud.create_log(user.id, user_url, "query", result["services_data"], media_data["image"], title, expire)
         link = f"https://{DOMAIN}/share/{str(urls.id)}"
         result["multilink"] = link
@@ -367,7 +379,10 @@ def find_tracks_custom(data: FindTrack, crud: CRUD = Depends(get_crud)): #token:
 
     if len(result) > 0:
         media_data = result["media_data"]
-        title = media_data["title"] + "\n" + media_data["artists"][0]
+        if len(media_data["artists"]):
+            title = media_data["title"] + "\n" + media_data["artists"][0]
+        else:
+            title = media_data["title"]
         urls = crud.create_log_no_user(user_url, media_type, result["services_data"], media_data["image"], title, expire)
         link = f"https://{DOMAIN}/share/{str(urls.id)}"
         result["multilink"] = link
