@@ -45,7 +45,9 @@ pip install -r requirements.txt
 uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
-Полный стек с ботом, страницей шаринга и Grafana описан в `docker-compose.yml`.
+`docker-compose.yml` лежит в корне репозитория, но рассчитан на деплой-каталог, где рядом
+стоят три каталога: `music-api`, `music-bot` и `share-service`. Для локального запуска
+достаточно поднять `db` и `music-api`.
 
 ## Переменные окружения
 
