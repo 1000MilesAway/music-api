@@ -4,11 +4,12 @@ from handlers.abs import MusicHandler
 from urllib.parse import urlparse
 from fastapi import HTTPException
 import re
+import os
 
 import logging
 logger = logging.getLogger(__name__)
 
-TOKEN = "***REMOVED***"
+TOKEN = os.getenv("YANDEX_MUSIC_TOKEN", "")
 
 class YandexHandler(MusicHandler):
 

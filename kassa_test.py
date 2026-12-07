@@ -5,8 +5,8 @@ import threading
 from yookassa import Configuration, Payment
 
 
-Configuration.account_id = 562406
-Configuration.secret_key = "***REMOVED***"
+Configuration.account_id = os.getenv("YOOKASSA_ID", "")
+Configuration.secret_key = os.getenv("YOOKASSA_TOKEN", "")
 
 
 

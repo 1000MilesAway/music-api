@@ -19,7 +19,7 @@ from uvicorn.config import LOGGING_CONFIG #НЕ ТРОГАТЬ
 from db.models import Service
 from multi_handler import MultiPlatformHandler
 
-IS_PROD = os.getenv("IS_PROD", False)
+IS_PROD = os.getenv("IS_PROD", "").strip().lower() in {"1", "true", "yes", "on"}
 
 from db.database import get_db
 from db.crud import CRUD
@@ -133,7 +133,7 @@ tg_user_router = APIRouter(prefix="/tg/users", tags=["Users"])
 payment_router = APIRouter(prefix="/payment", tags=["Payment"])
 share_router = APIRouter(prefix="/share", tags=["Share"])
 
-DOMAIN = "linkulus.com"
+DOMAIN = os.getenv("SHARE_DOMAIN", "localhost")
 
 # Health check endpoint
 @app.get("/health")

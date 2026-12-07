@@ -3,9 +3,9 @@ import base64
 import os
 
 # Ваши данные из TIDAL Developer Dashboard
-CLIENT_ID="***REMOVED***"
-CLIENT_SECRET="***REMOVED***"
-TOKEN='***REMOVED***'
+CLIENT_ID = os.getenv("TIDAL_CLIENT_ID", "")
+CLIENT_SECRET = os.getenv("TIDAL_CLIENT_SECRET", "")
+TOKEN = os.getenv('TIDAL_TOKEN', '')
 
 proxy = "http://127.0.0.1:2080"
 

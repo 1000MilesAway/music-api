@@ -2,6 +2,7 @@ import asyncio
 from shazamio import Shazam
 
 import time
+import os
 import requests
 import re
 from bs4 import BeautifulSoup
@@ -50,7 +51,7 @@ async def main():
 
     url = "https://api.musicfetch.io/url"
     headers = {
-        "x-musicfetch-token": "***REMOVED***"
+        "x-musicfetch-token": os.getenv("MUSICFETCH_TOKEN", "")
     }
     payload = {
         "url": res_url,

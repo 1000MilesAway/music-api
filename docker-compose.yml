@@ -1,37 +1,39 @@
 services:
-  api:
-    build: ./wyromusic-project
+  music-api:
+    build: ./music-api
     env_file:
       - .env
     # ports:
     #   - "8000:8000"
     volumes:
-      - ./wyromusic-project/app:/app
+      - ./music-api/app:/app
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 30s
       timeout: 10s
       retries: 3
-    # depends_on:
-    #   db:
-    #     condition: service_healthy
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
     image: mysql:8.4.1
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: ***REMOVED***
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?добавь MYSQL_ROOT_PASSWORD в .env}
     volumes:
       - /docker/mysql/data:/var/lib/mysql
     ports:
       - "3306:3306"
     healthcheck:
-      test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       timeout: 20s
       retries: 10
-  bot:
+
+  music-bot:
     env_file:
       - .env
-    build: ./linkulus-bot
+    build: ./music-bot
     restart: always
 
   share-service:
@@ -44,21 +46,21 @@ services:
     environment:
       - FLASK_ENV=production
     restart: unless-stopped
-    
+
   grafana:
     image: grafana/grafana:latest
     restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
-      - GF_SERVER_DOMAIN=grafana.linkulus.com
-      - GF_SERVER_ROOT_URL=https://grafana.linkulus.com/
+      - GF_SERVER_DOMAIN=${GRAFANA_DOMAIN:-grafana.localhost}
+      - GF_SERVER_ROOT_URL=${GRAFANA_ROOT_URL:-http://localhost:3000/}
       - GF_SERVER_SERVE_FROM_SUB_PATH=true
-      - GF_SECURITY_ADMIN_PASSWORD=admin  # Смените на свой пароль
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
       - GF_USERS_ALLOW_SIGN_UP=false
     volumes:
       # - grafana-storage:/var/lib/grafana
-      - ./grafana/provisioning:/etc/grafana/provisioning  # Для конфигурации
+      - ./grafana/provisioning:/etc/grafana/provisioning
     depends_on:
       db:
         condition: service_healthy
@@ -67,7 +69,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-      
+
 networks:
   default:
     name: wyro

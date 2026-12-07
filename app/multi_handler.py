@@ -15,25 +15,20 @@ import logging
 
 from fastapi import HTTPException
 
-IS_PROD = os.getenv("IS_PROD", False)
+IS_PROD = os.getenv("IS_PROD", "").strip().lower() in {"1", "true", "yes", "on"}
 
-if IS_PROD:
-    proxies = None
-else:
-    proxies = {
-        "http": "http://127.0.0.1:2080",
-        "https": "http://127.0.0.1:2080"
-    }
+_proxy = os.getenv("PROXY_URL", "").strip()
+proxies = {"http": _proxy, "https": _proxy} if _proxy else None
 
-MF_TOKEN = '***REMOVED***'
+MF_TOKEN = os.getenv("MUSICFETCH_TOKEN", "")
 
-APPLE_TOKEN = "***REMOVED***"
+APPLE_TOKEN = os.getenv("APPLE_MUSIC_TOKEN", "")
 
-SPOTIFY_CLIENT_ID = "***REMOVED***"
-SPOTIFY_CLIENT_SECRET = "***REMOVED***"
+SPOTIFY_CLIENT_ID = os.getenv("SPOTIFY_CLIENT_ID", "")
+SPOTIFY_CLIENT_SECRET = os.getenv("SPOTIFY_CLIENT_SECRET", "")
 
-YT_CLIENT_ID = "***REMOVED***"
-YT_CLIENT_SECRET = "***REMOVED***"
+YT_CLIENT_ID = os.getenv("YT_CLIENT_ID", "")
+YT_CLIENT_SECRET = os.getenv("YT_CLIENT_SECRET", "")
 
 
 logger = logging.getLogger(__name__)

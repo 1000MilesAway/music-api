@@ -141,9 +141,9 @@ if __name__ == "__main__":
     Session = sessionmaker(bind=engine)
     db = Session()
 
-    new_user = User(id=***REMOVED***, node_id=1)
+    new_user = User(id=123456789, node_id=1)
     db.add(new_user)
     db.commit()
 
-    user = db.query(User).filter(User.id == ***REMOVED***).first()
+    user = db.query(User).filter(User.id == 123456789).first()
     print(user)

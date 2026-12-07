@@ -1,3 +1,4 @@
+import os
 import requests
 from urllib.parse import quote, urlparse
 import re
@@ -6,9 +7,9 @@ from fastapi import HTTPException
 
 from handlers.abs import MusicHandler
 
-CLIENT_ID="***REMOVED***"
-CLIENT_SECRET="***REMOVED***"
-TOKEN='***REMOVED***'
+CLIENT_ID = os.getenv("TIDAL_CLIENT_ID", "")
+CLIENT_SECRET = os.getenv("TIDAL_CLIENT_SECRET", "")
+TOKEN = os.getenv("TIDAL_TOKEN", "")
 
 class TidalHandler(MusicHandler):
     def __init__(self, proxies=None):
