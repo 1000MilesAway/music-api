@@ -84,5 +84,5 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 
 ## Связанные репозитории
 
-- [music-bot](https://github.com/1000MilesAway/music-bot) - Telegram-бот поверх этого API
+- [music-bot](https://github.com/1000MilesAway/music-tg-bot) - Telegram-бот поверх этого API
 - [share-service](https://github.com/1000MilesAway/share-service) - веб-страница мультиссылки
